@@ -136,7 +136,8 @@
     .b-prata { border: 2px solid #CBD5E1; }
     .b-ouro { border: 2px solid #D4AF37; box-shadow: 0 0 14px rgba(212, 175, 55, 0.22); }
     .b-diamante { border: 2px solid #C084FC; box-shadow: 0 0 16px rgba(192, 132, 252, 0.28); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px; }
+    .card-top-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
     .author { display: flex; align-items: center; gap: 8px; }
     .avatar {
       width: 32px;
@@ -162,6 +163,27 @@
     }
     .tag-ad { background: rgba(212, 175, 55, 0.18); color: var(--gold2); border: 1px solid var(--gold2); }
     .tag-boost { background: rgba(192, 132, 252, 0.18); color: #C084FC; }
+    .btn-mini {
+      background: var(--elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini.following { border-color: var(--ok); color: var(--ok); background: rgba(16, 185, 129, 0.12); }
+    .btn-del {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: var(--bad);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .repost-note { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
     .card-text { font-size: 0.95rem; line-height: 1.48; margin-bottom: 12px; word-wrap: break-word; }
     .card-foot {
@@ -278,6 +300,50 @@
     .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
     .inv-box { background: var(--elev); border-radius: 10px; padding: 10px; text-align: center; font-size: 0.8rem; }
     .inv-box strong { display: block; font-size: 1.1rem; color: var(--gold2); }
+
+    /* Grupos & Chat Privado */
+    .grp-item {
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .grp-item strong { display: block; font-size: 0.86rem; color: var(--gold2); }
+    .grp-item small { color: var(--muted); font-size: 0.72rem; }
+    .grp-theme-box {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, var(--elev) 100%);
+      border: 1px solid var(--gold2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.84rem;
+    }
+    .chat-list {
+      max-height: 45vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 6px 2px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+    .chat-msg.mine { border-color: var(--gold2); }
+    .chat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.72rem; color: var(--muted); }
+    .chat-head strong { color: var(--gold2); font-size: 0.78rem; }
+    .chat-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+    .chat-input-row { display: flex; gap: 6px; }
 
     .setting-row {
       display: flex;
@@ -547,7 +613,7 @@
             <div class="avatar" id="pAvatar">@</div>
             <div>
               <div id="pHandle" style="font-weight:800;">@visitante</div>
-              <small style="color:var(--muted);">Conta protegida por senha na nuvem</small>
+              <small style="color:var(--muted);">Seguindo: <strong id="pFollowingCount">0</strong> · Conta protegida</small>
             </div>
           </div>
 
@@ -570,6 +636,23 @@
           </div>
           <button class="btn-out" style="width:100%; margin-top:8px;" onclick="logout()">🚪 Sair / Trocar de Conta</button>
         </div>
+
+        <!-- PAINEL DE GRUPOS E CONVITES -->
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:0.95rem; color:var(--gold2);">👥 Grupos Privados</strong>
+            <button class="btn-out" onclick="openCreateGroup()">+ Criar Grupo</button>
+          </div>
+
+          <div id="groupInvitesBox"></div>
+
+          <div style="font-size:0.76rem; color:var(--muted); font-weight:700; margin:8px 0 6px;">MEUS GRUPOS (CRIADOS POR VOCÊ)</div>
+          <div id="myOwnedGroups"></div>
+
+          <div style="font-size:0.76rem; color:var(--muted); font-weight:700; margin:12px 0 6px;">GRUPOS QUE FAÇO PARTE</div>
+          <div id="myJoinedGroups"></div>
+        </div>
+
         <div id="myPosts"></div>
         <p style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:16px;">© 2026 Taqq — Todos os direitos reservados.</p>
       </section>
@@ -618,6 +701,67 @@
     </div>
   </div>
 
+  <!-- MODAL CRIAR GRUPO -->
+  <div id="modalCreateGroup" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>👥 Criar Novo Grupo Privado</strong>
+        <button class="icon-btn" onclick="closeModal('modalCreateGroup')">✕</button>
+      </div>
+      <input type="text" id="inGrpName" maxlength="35" placeholder="Nome do grupo (ex: Amigos da Rua, Trabalho)" style="margin-bottom:8px;" />
+      <textarea id="inGrpTheme" rows="3" maxlength="280" placeholder="Taqq Padrão (Tema da conversa do grupo)..." style="margin-bottom:12px;"></textarea>
+      <button class="btn-gold" onclick="createGroup()">Criar Grupo</button>
+    </div>
+  </div>
+
+  <!-- MODAL CONVIDAR PARA GRUPO -->
+  <div id="modalInvite" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>➕ Convidar <span id="invTargetHandle" style="color:var(--gold2);"></span></strong>
+        <button class="icon-btn" onclick="closeModal('modalInvite')">✕</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+        Escolha um dos seus grupos. A pessoa precisará aceitar o convite no Perfil dela para entrar.
+      </p>
+      <select id="selInviteGroup" style="margin-bottom:12px;"></select>
+      <button class="btn-gold" onclick="sendGroupInvite()">Enviar Convite</button>
+      <button class="btn-out" style="width:100%; margin-top:8px;" onclick="closeModal('modalInvite'); openCreateGroup();">+ Criar um novo grupo primeiro</button>
+    </div>
+  </div>
+
+  <!-- MODAL CHAT DO GRUPO -->
+  <div id="modalGroupChat" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div>
+          <strong id="chatGrpName" style="font-size:1rem; color:var(--gold2);">Grupo</strong>
+          <small id="chatGrpMembers" style="display:block; font-size:0.7rem; color:var(--muted);"></small>
+        </div>
+        <button class="icon-btn" onclick="closeGroupChat()">✕</button>
+      </div>
+
+      <div class="grp-theme-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:0.72rem; color:var(--gold2);">📌 TAQQ PADRÃO (TEMA)</strong>
+          <button id="btnEditTheme" class="btn-mini" style="display:none;" onclick="editGroupTheme()">✏️ Editar</button>
+        </div>
+        <div id="chatGrpTheme"></div>
+      </div>
+
+      <div style="font-size:0.68rem; color:var(--muted); text-align:center; margin-bottom:6px;">
+        Conversa privada · Taqqs aqui dentro não entram no Top 10 público
+      </div>
+
+      <div id="chatMessages" class="chat-list"></div>
+
+      <div class="chat-input-row">
+        <input type="text" id="inChatMsg" maxlength="280" placeholder="Escreva um comentário..." onkeydown="if(event.key==='Enter') sendGroupMsg()" />
+        <button class="btn-out" style="border-color:var(--gold2); color:var(--gold2);" onclick="sendGroupMsg()">Enviar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL QUESTIONÁRIO DE SATISFAÇÃO (30 QUESTÕES) -->
   <div id="modalSurvey" class="modal">
     <div class="modal-box">
@@ -649,7 +793,6 @@
   <script>
     // =========================================================================
     // CONFIGURAÇÃO DO FIREBASE (taqq-fdb58) & WHATSAPP PARA FEEDBACK
-    // Coloque seu número com DDI+DDD para abrir direto no seu chat (ex: "5586999999999")
     // =========================================================================
     const OWNER_WHATSAPP = "";
 
@@ -680,10 +823,10 @@
     function forceRefresh() {
       toast("🔄 Atualizando Taqq...");
       const base = window.location.origin + window.location.pathname;
-      setTimeout(() => {
-        window.location.replace(base + "?v=" + Date.now());
-      }, 250);
+      setTimeout(() => window.location.replace(base + "?v=" + Date.now()), 250);
     }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     async function hashPass(str) {
       if (window.crypto && crypto.subtle) {
@@ -701,6 +844,15 @@
     let topTab = "users";
     let initialFeedLoaded = false;
     let notifTimer = null;
+
+    // Estados de Grupos em Tempo Real
+    let myGroups = [];
+    let myInvites = [];
+    let grpUnsub = null;
+    let invUnsub = null;
+    let activeGroupId = null;
+    let activeGroupMsgUnsub = null;
+    let inviteTargetHandle = "";
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -723,7 +875,7 @@
         if ("Notification" in window && Notification.permission === "default") {
           try { await Notification.requestPermission(); } catch (e) {}
         }
-        toast("🔔 Notificações de novos Taqqs ativadas!");
+        toast("🔔 Notificações ativadas!");
       } else {
         toast("🔕 Notificações desativadas.");
       }
@@ -751,6 +903,7 @@
 
     function saveUser() {
       if (!user) return;
+      if (!user.following) user.following = [];
       saveStore("taqq_auth_v4", user);
       if (db && user.id) {
         db.collection("users").doc(user.id).set(user, { merge: true }).catch(() => {});
@@ -781,7 +934,7 @@
             btn.textContent = "Entrar / Criar Conta";
             return toast("❌ Senha incorreta para @" + raw + "!");
           }
-          user = data;
+          user = { following: [], ...data };
           toast("🔓 Bem-vindo de volta, " + user.handle + "!");
         } else {
           user = {
@@ -792,6 +945,7 @@
             lastPost: 0,
             extra: 0,
             top10Day: "",
+            following: [],
             boosters: { bronze: 1, prata: 0, ouro: 0, diamante: 0 },
             createdAt: Date.now()
           };
@@ -802,6 +956,7 @@
         saveStore("taqq_auth_v4", user);
         document.getElementById("modalLogin").classList.remove("open");
         document.getElementById("loginPass").value = "";
+        connectUserGroups();
         render();
       } catch (e) {
         console.error(e);
@@ -813,11 +968,252 @@
 
     function logout() {
       user = null;
+      if (grpUnsub) { grpUnsub(); grpUnsub = null; }
+      if (invUnsub) { invUnsub(); invUnsub = null; }
+      myGroups = []; myInvites = [];
       try { localStorage.removeItem("taqq_auth_v4"); } catch (e) {}
       document.getElementById("loginInput").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("modalLogin").classList.add("open");
       toast("Você saiu da conta.");
+    }
+
+    // =========================================================================
+    // SEGUIR PUBLICAMENTE
+    // =========================================================================
+    function toggleFollow(targetHandle) {
+      if (!user) return document.getElementById("modalLogin").classList.add("open");
+      if (!user.following) user.following = [];
+      const idx = user.following.indexOf(targetHandle);
+      if (idx >= 0) {
+        user.following.splice(idx, 1);
+        toast(`Você deixou de seguir ${targetHandle}`);
+      } else {
+        user.following.push(targetHandle);
+        toast(`✓ Agora você segue ${targetHandle}!`);
+      }
+      saveUser();
+      render();
+    }
+
+    // =========================================================================
+    // GRUPOS PRIVADOS, CONVITES E CHAT EM TEMPO REAL
+    // =========================================================================
+    function connectUserGroups() {
+      if (!db || !user) return;
+      if (grpUnsub) grpUnsub();
+      if (invUnsub) invUnsub();
+
+      grpUnsub = db.collection("groups").where("members", "array-contains", user.handle).onSnapshot(snap => {
+        myGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderGroups();
+        if (activeGroupId) {
+          const cur = myGroups.find(g => g.id === activeGroupId);
+          if (cur) {
+            document.getElementById("chatGrpTheme").textContent = cur.theme || "Sem tema definido.";
+            document.getElementById("chatGrpMembers").textContent = `👥 ${(cur.members || []).length} membro(s): ${(cur.members || []).join(", ")}`;
+          }
+        }
+      });
+
+      invUnsub = db.collection("groups").where("invites", "array-contains", user.handle).onSnapshot(snap => {
+        const prevCount = myInvites.length;
+        myInvites = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (myInvites.length > prevCount && initialFeedLoaded) {
+          notifyUpdate("👥 Novo convite de grupo!", "Vá ao seu Perfil para aceitar ou recusar.");
+        }
+        renderGroups();
+      });
+    }
+
+    function renderGroups() {
+      if (!user) return;
+      const invBox = document.getElementById("groupInvitesBox");
+      if (myInvites.length) {
+        invBox.innerHTML = `<div style="font-size:0.76rem; color:var(--gold2); font-weight:700; margin-bottom:6px;">📩 CONVITES PENDENTES (${myInvites.length})</div>` +
+          myInvites.map(g => `
+            <div class="grp-item" style="border-color:var(--gold2);">
+              <div>
+                <strong>${String(g.name || "").replace(/</g, "&lt;")}</strong>
+                <small>Convite de ${g.owner}</small>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn-mini following" onclick="respondInvite('${g.id}', true)">Aceitar</button>
+                <button class="btn-del" onclick="respondInvite('${g.id}', false)">Recusar</button>
+              </div>
+            </div>
+          `).join("");
+      } else {
+        invBox.innerHTML = "";
+      }
+
+      const owned = myGroups.filter(g => g.owner === user.handle);
+      const joined = myGroups.filter(g => g.owner !== user.handle);
+
+      document.getElementById("myOwnedGroups").innerHTML = owned.length
+        ? owned.map(g => `
+            <div class="grp-item">
+              <div>
+                <strong>${String(g.name || "").replace(/</g, "&lt;")}</strong>
+                <small>👥 ${(g.members || []).length} membro(s)</small>
+              </div>
+              <button class="btn-out" onclick="openGroupChat('${g.id}')">💬 Abrir</button>
+            </div>
+          `).join("")
+        : `<small style="color:var(--muted);">Você ainda não criou nenhum grupo.</small>`;
+
+      document.getElementById("myJoinedGroups").innerHTML = joined.length
+        ? joined.map(g => `
+            <div class="grp-item">
+              <div>
+                <strong>${String(g.name || "").replace(/</g, "&lt;")}</strong>
+                <small>Criado por ${g.owner} · ${(g.members || []).length} membro(s)</small>
+              </div>
+              <button class="btn-out" onclick="openGroupChat('${g.id}')">💬 Abrir</button>
+            </div>
+          `).join("")
+        : `<small style="color:var(--muted);">Você ainda não faz parte de grupos de amigos.</small>`;
+    }
+
+    function openCreateGroup() {
+      if (!user) return document.getElementById("modalLogin").classList.add("open");
+      document.getElementById("inGrpName").value = "";
+      document.getElementById("inGrpTheme").value = "";
+      document.getElementById("modalCreateGroup").classList.add("open");
+    }
+
+    async function createGroup() {
+      if (!user || !db) return;
+      const name = document.getElementById("inGrpName").value.trim();
+      const theme = document.getElementById("inGrpTheme").value.trim();
+      if (name.length < 2) return toast("Digite um nome para o grupo!");
+      await db.collection("groups").add({
+        name: name.slice(0, 35),
+        theme: (theme || "Bem-vindos ao grupo!").slice(0, 280),
+        owner: user.handle,
+        members: [user.handle],
+        invites: [],
+        ts: Date.now()
+      });
+      closeModal("modalCreateGroup");
+      toast("✅ Grupo criado! Agora você pode convidar amigos.");
+    }
+
+    function openInviteModal(targetHandle) {
+      if (!user) return document.getElementById("modalLogin").classList.add("open");
+      inviteTargetHandle = targetHandle;
+      document.getElementById("invTargetHandle").textContent = targetHandle;
+      const owned = myGroups.filter(g => g.owner === user.handle);
+      const sel = document.getElementById("selInviteGroup");
+      if (!owned.length) {
+        sel.innerHTML = `<option value="">Você ainda não tem grupos criados</option>`;
+      } else {
+        sel.innerHTML = owned.map(g => `<option value="${g.id}">${String(g.name || "").replace(/</g, "&lt;")}</option>`).join("");
+      }
+      document.getElementById("modalInvite").classList.add("open");
+    }
+
+    async function sendGroupInvite() {
+      const grpId = document.getElementById("selInviteGroup").value;
+      if (!grpId || !inviteTargetHandle || !db) return toast("Crie um grupo primeiro!");
+      const g = myGroups.find(x => x.id === grpId);
+      if (!g) return;
+      if ((g.members || []).includes(inviteTargetHandle)) return toast(`${inviteTargetHandle} já está nesse grupo!`);
+      const invites = [...new Set([...(g.invites || []), inviteTargetHandle])];
+      await db.collection("groups").doc(grpId).update({ invites });
+      closeModal("modalInvite");
+      toast(`📩 Convite enviado para ${inviteTargetHandle}!`);
+    }
+
+    async function respondInvite(grpId, accept) {
+      if (!user || !db) return;
+      const g = myInvites.find(x => x.id === grpId);
+      if (!g) return;
+      const invites = (g.invites || []).filter(h => h !== user.handle);
+      const members = accept ? [...new Set([...(g.members || []), user.handle])] : (g.members || []);
+      await db.collection("groups").doc(grpId).update({ invites, members });
+      toast(accept ? `✅ Você entrou no grupo ${g.name}!` : "Convite recusado.");
+    }
+
+    function openGroupChat(grpId) {
+      const g = myGroups.find(x => x.id === grpId);
+      if (!g || !db) return;
+      activeGroupId = grpId;
+      document.getElementById("chatGrpName").textContent = g.name;
+      document.getElementById("chatGrpTheme").textContent = g.theme || "Sem tema definido.";
+      document.getElementById("chatGrpMembers").textContent = `👥 ${(g.members || []).length} membro(s): ${(g.members || []).join(", ")}`;
+      document.getElementById("btnEditTheme").style.display = g.owner === user.handle ? "inline-block" : "none";
+      document.getElementById("modalGroupChat").classList.add("open");
+
+      if (activeGroupMsgUnsub) activeGroupMsgUnsub();
+      activeGroupMsgUnsub = db.collection("groups").doc(grpId).collection("messages")
+        .orderBy("ts", "desc").limit(40)
+        .onSnapshot(snap => {
+          const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+          const box = document.getElementById("chatMessages");
+          box.innerHTML = msgs.length
+            ? msgs.map(m => {
+                const liked = user && (m.by || []).includes(user.handle);
+                const isMine = user && m.author === user.handle;
+                return `
+                  <div class="chat-msg ${isMine ? "mine" : ""}">
+                    <div class="chat-head">
+                      <strong>${m.author}</strong>
+                      <span>${fmtTime(m.ts)}</span>
+                    </div>
+                    <div>${String(m.text || "").replace(/</g, "&lt;")}</div>
+                    <div class="chat-foot">
+                      <button class="btn-mini ${liked ? "following" : ""}" onclick="likeGroupMsg('${m.id}')">⛳ Taqq (${m.likes || 0})</button>
+                    </div>
+                  </div>`;
+              }).join("")
+            : `<p style="text-align:center; color:var(--muted); font-size:0.8rem; padding:16px;">Nenhuma mensagem ainda. Comece a conversa!</p>`;
+          box.scrollTop = box.scrollHeight;
+        });
+    }
+
+    function closeGroupChat() {
+      if (activeGroupMsgUnsub) { activeGroupMsgUnsub(); activeGroupMsgUnsub = null; }
+      activeGroupId = null;
+      closeModal("modalGroupChat");
+    }
+
+    async function editGroupTheme() {
+      if (!activeGroupId || !db) return;
+      const g = myGroups.find(x => x.id === activeGroupId);
+      const novo = prompt("Digite o novo Taqq Padrão (Tema) do grupo:", g ? g.theme : "");
+      if (novo === null || !novo.trim()) return;
+      await db.collection("groups").doc(activeGroupId).update({ theme: novo.trim().slice(0, 280) });
+      toast("📌 Tema do grupo atualizado!");
+    }
+
+    async function sendGroupMsg() {
+      if (!activeGroupId || !user || !db) return;
+      const inp = document.getElementById("inChatMsg");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      await db.collection("groups").doc(activeGroupId).collection("messages").add({
+        author: user.handle,
+        text: text.slice(0, 280),
+        likes: 0,
+        by: [],
+        ts: Date.now()
+      });
+    }
+
+    async function likeGroupMsg(msgId) {
+      if (!activeGroupId || !user || !db) return;
+      const ref = db.collection("groups").doc(activeGroupId).collection("messages").doc(msgId);
+      const doc = await ref.get();
+      if (!doc.exists) return;
+      const d = doc.data();
+      const by = [...(d.by || [])];
+      const idx = by.indexOf(user.handle);
+      let likes = d.likes || 0;
+      if (idx >= 0) { by.splice(idx, 1); likes = Math.max(0, likes - 1); }
+      else { by.push(user.handle); likes += 1; }
+      await ref.update({ likes, by });
     }
 
     function canPost() {
@@ -846,6 +1242,8 @@
     }
 
     function cardHTML(p, rank) {
+      const isMine = user && p.author === user.handle;
+      const isFollowing = user && (user.following || []).includes(p.author);
       const liked = user && (p.by || []).includes(user.handle);
       const disliked = user && (p.traqqBy || []).includes(user.handle);
       const bClass = p.boost ? "b-" + p.boost : "";
@@ -861,9 +1259,14 @@
                 <div class="ptime">${fmtTime(p.ts)}</div>
               </div>
             </div>
-            <div>
+            <div class="card-top-right">
               ${p.ad ? `<span class="tag tag-ad">Taqq Patrocinado</span>` : ""}
               ${p.boost ? `<span class="tag tag-boost">${p.boost}</span>` : ""}
+              ${!isMine && !p.ad && user ? `
+                <button class="btn-mini ${isFollowing ? "following" : ""}" onclick="toggleFollow('${p.author}')">${isFollowing ? "✓ Seguindo" : "+ Seguir"}</button>
+                <button class="btn-mini" onclick="openInviteModal('${p.author}')">👥 Grupo</button>
+              ` : ""}
+              ${isMine ? `<button class="btn-del" onclick="deletePost('${p.id}')" title="Excluir e liberar nova tacada">🗑️ Excluir</button>` : ""}
             </div>
           </div>
           <div class="card-text">${String(p.text || "").replace(/</g, "&lt;")}</div>
@@ -875,12 +1278,39 @@
         </article>`;
     }
 
+    async function deletePost(id) {
+      if (!user || !db) return;
+      const p = posts.find(x => x.id === id);
+      if (!p || p.author !== user.handle) return;
+
+      const msg = p.repost
+        ? "Deseja excluir este repost?"
+        : "Excluir este Taqq? Você ganhará uma nova tacada para publicar hoje.";
+      if (!confirm(msg)) return;
+
+      try {
+        await db.collection("taqqs").doc(id).delete();
+        if (!p.repost) {
+          user.lastPost = 0;
+          saveUser();
+          render();
+          toast("🗑️ Taqq excluído! Nova tacada liberada hoje!");
+        } else {
+          toast("🗑️ Repost excluído!");
+        }
+      } catch (e) {
+        console.error(e);
+        toast("Erro ao excluir. Tente novamente.");
+      }
+    }
+
     function render() {
       if (user) {
         checkTop10Bonus();
         document.getElementById("hdrTaqqs").textContent = user.taqqs;
         document.getElementById("pHandle").textContent = user.handle;
         document.getElementById("pAvatar").textContent = user.handle.slice(1, 2).toUpperCase();
+        document.getElementById("pFollowingCount").textContent = (user.following || []).length;
         document.getElementById("cBronze").textContent = user.boosters.bronze;
         document.getElementById("cPrata").textContent = user.boosters.prata;
         document.getElementById("cOuro").textContent = user.boosters.ouro;
@@ -1325,15 +1755,12 @@
         if (isMatch) {
           mTimer = setTimeout(() => {
             if (mCards[idxA] && mCards[idxB]) {
-              mCards[idxA].d = true;
-              mCards[idxB].d = true;
-              mCards[idxA].o = false;
-              mCards[idxB].o = false;
+              mCards[idxA].d = true; mCards[idxB].d = true;
+              mCards[idxA].o = false; mCards[idxB].o = false;
             }
             mDone++;
             mScores[mTurn] = (mScores[mTurn] || 0) + 1;
-            mOpen = [];
-            mLock = false;
+            mOpen = []; mLock = false;
             drawMem();
             if (mMode === "mp") syncMemRoom();
             if (mDone === mTotal / 2) rewardMem();
@@ -1341,11 +1768,9 @@
         } else {
           mTimer = setTimeout(() => {
             if (mCards[idxA] && mCards[idxB]) {
-              mCards[idxA].o = false;
-              mCards[idxB].o = false;
+              mCards[idxA].o = false; mCards[idxB].o = false;
             }
-            mOpen = [];
-            mLock = false;
+            mOpen = []; mLock = false;
             if (mMode === "mp") mTurn = mTurn === 1 ? 2 : 1;
             drawMem();
             if (mMode === "mp") syncMemRoom();
@@ -1413,6 +1838,7 @@
     document.getElementById("btnTheme").textContent = savedTheme === "dark" ? "☀️" : "🌙";
     document.getElementById("toggleNotif").checked = notifEnabled;
     if (!user) document.getElementById("modalLogin").classList.add("open");
+    else connectUserGroups();
     connectFeed();
     initTTT();
     initMem(12);
