@@ -1,0 +1,18 @@
+{
+  "name": "Taqq — Uma tacada por dia",
+  "short_name": "Taqq",
+  "description": "Rede social minimalista de microblogging em texto com limite diário e minigames.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B0D14",
+  "theme_color": "#0B0D14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

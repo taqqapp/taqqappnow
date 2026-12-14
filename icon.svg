@@ -1,0 +1,28 @@
+<svg width="512" height="512" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="taqqGoldBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3D078" />
+      <stop offset="52%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#996515" />
+    </linearGradient>
+    <linearGradient id="taqqWhite" x1="12" y1="12" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F5F2EB" />
+    </linearGradient>
+  </defs>
+  
+  <rect width="64" height="64" rx="16" fill="url(#taqqGoldBg)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+
+  
+  <path d="M12 22C21 12.5 39 11.5 52 18" stroke="url(#taqqWhite)" stroke-width="4.5" stroke-linecap="round" />
+
+  
+  <path d="M29 15.5C26 27 21 38 18 46.5C22 46.5 27.5 41.5 31.5 36.5C34.5 30 41.5 26 47 29.5C52 32.8 51.5 41.5 45.5 45.5C39.5 49.5 31 45.5 31.5 36.5" stroke="url(#taqqWhite)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <path d="M42.5 41C46.5 44.5 49.5 48.5 53.5 51.5" stroke="url(#taqqWhite)" stroke-width="4.4" stroke-linecap="round" />
+
+  
+  <circle cx="52" cy="18" r="2.2" fill="#FFFFFF" />
+</svg>

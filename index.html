@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0D14" />
+  <meta name="description" content="Taqq — Uma tacada por dia. Microblogging minimalista em 280 caracteres." />
+  <title>Taqq</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Firebase SDK (Compat v10 - leve e direto para GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      /* Modo Escuro — Exclusividade, Riqueza e Importância (Obsidiana + Dourado) */
+      --bg-main: #0B0D14;
+      --bg-card: #131724;
+      --bg-elevated: #1B2133;
+      --bg-glass: rgba(11, 13, 20, 0.88);
+      --text-primary: #F5F2EB;
+      --text-secondary: #9AA3B8;
+      --border-subtle: rgba(212, 175, 55, 0.16);
+      --gold-1: #F3D078;
+      --gold-2: #D4AF37;
+      --gold-3: #996515;
+      --gold-grad: linear-gradient(135deg, #F3D078 0%, #D4AF37 55%, #996515 100%);
+      --royal-grad: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #131724 100%);
+      --accent-explore: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
+      --danger: #EF4444;
+      --success: #10B981;
+      --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      /* Modo Claro — Marfim Nobre + Azul-Marinho + Ouro */
+      --bg-main: #F7F5F0;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #EFECE4;
+      --bg-glass: rgba(247, 245, 240, 0.9);
+      --text-primary: #141824;
+      --text-secondary: #5C6478;
+      --border-subtle: rgba(153, 101, 21, 0.18);
+      --royal-grad: linear-gradient(135deg, #EDE9FE 0%, #FEF3C7 100%);
+      --shadow-soft: 0 8px 24px rgba(20, 24, 36, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 92px;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-2);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* Barra de Testes (Apenas Modo Local/Fallback) */
+    .local-test-bar {
+      background: var(--royal-grad);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+
+    .local-test-bar.visible { display: flex; }
+
+    .test-badge {
+      font-weight: 700;
+      color: var(--gold-1);
+      letter-spacing: 0.3px;
+    }
+
+    .test-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover { border-color: var(--gold-2); }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 14px;
+    }
+
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Banner de Status da Tacada */
+    .status-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .status-text small { display: block; color: var(--text-secondary); font-size: 0.76rem; }
+    .status-text strong { font-size: 0.9rem; color: var(--gold-2); }
+
+    /* Cards de Postagem (Taqq) */
+    .taqq-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    /* Bordas de Impulsionadores (Níveis) */
+    .boost-bronze {
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                  linear-gradient(135deg, #CD7F32, #8C4A1C, #E6A972) border-box;
+    }
+    .boost-prata {
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                  linear-gradient(135deg, #E2E8F0, #94A3B8, #F8FAFC) border-box;
+    }
+    .boost-ouro {
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                  linear-gradient(135deg, #FDE047, #D4AF37, #B45309) border-box;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
+    }
+    .boost-diamante {
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                  linear-gradient(135deg, #38BDF8, #C084FC, #F3D078) border-box;
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.28);
+    }
+
+    .taqq-card.sponsored {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(180deg, var(--bg-card) 0%, rgba(212, 175, 55, 0.05) 100%);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      color: #0B0D14;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .author-name { font-weight: 700; font-size: 0.9rem; }
+    .post-time { font-size: 0.74rem; color: var(--text-secondary); }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-sponsored { background: rgba(212, 175, 55, 0.18); color: var(--gold-2); border: 1px solid var(--gold-2); }
+    .badge-boost { background: rgba(192, 132, 252, 0.16); color: #C084FC; }
+    .badge-repost { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+
+    .card-body {
+      font-size: 0.96rem;
+      line-height: 1.48;
+      margin-bottom: 12px;
+      word-wrap: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .action-btn.liked { color: var(--gold-2); border-color: rgba(212, 175, 55, 0.35); background: rgba(212, 175, 55, 0.1); }
+
+    /* Sub-tabs (Top 10 e Jogos) */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-elevated);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--gold-grad);
+      color: #0B0D14;
+    }
+
+    .rank-num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold-2);
+      min-width: 26px;
+    }
+
+    /* Jogos */
+    .game-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .game-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .btn-primary {
+      background: var(--gold-grad);
+      color: #0B0D14;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-outline {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-outline.active { border-color: var(--gold-2); color: var(--gold-2); }
+
+    /* Jogo da Velha */
+    .ttt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 260px;
+      margin: 14px auto;
+    }
+
+    .ttt-cell {
+      aspect-ratio: 1;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* Jogo da Memória */
+    .mem-board-wrap {
+      max-height: 410px;
+      overflow-y: auto;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mem-grid.dense { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+
+    .mem-card {
+      aspect-ratio: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .mem-grid.dense .mem-card { font-size: 1.05rem; border-radius: 8px; }
+    .mem-card.flipped { background: rgba(212, 175, 55, 0.18); border-color: var(--gold-2); }
+    .mem-card.matched { background: rgba(16, 185, 129, 0.18); border-color: var(--success); opacity: 0.8; }
+
+    /* Sala Multiplayer */
+    .room-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus { border-color: var(--gold-2); }
+
+    /* Barra Inferior Inteligente */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 70px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 1fr 1fr 78px 1fr 1fr;
+      align-items: center;
+      z-index: 40;
+      padding: 0 6px;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item span.ico { font-size: 1.2rem; }
+    .nav-item.active { color: var(--gold-2); }
+
+    /* Botão Circular Central ("Bola") */
+    .center-ball-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      top: -16px;
+    }
+
+    .center-ball {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 3px solid var(--bg-main);
+      background: var(--gold-grad);
+      color: #0B0D14;
+      font-weight: 900;
+      font-size: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.42);
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+
+    .center-ball.explore-mode {
+      background: var(--accent-explore);
+      color: #FFFFFF;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.45);
+    }
+
+    .center-ball:active { transform: scale(0.93); }
+    .center-ball small { font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.3px; margin-top: -2px; }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card
