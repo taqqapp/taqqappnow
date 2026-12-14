@@ -211,6 +211,12 @@
       cursor: pointer;
     }
     .btn-out.active { border-color: var(--gold2); color: var(--gold2); }
+    .board-locked {
+      opacity: 0.55;
+      pointer-events: none;
+      filter: grayscale(0.2);
+      transition: opacity 0.2s ease;
+    }
     .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 12px auto; }
     .ttt-cell {
       aspect-ratio: 1;
@@ -234,8 +240,9 @@
       place-items: center;
       font-size: 1.25rem;
       cursor: pointer;
+      user-select: none;
     }
-    .mem-card.open { border-color: var(--gold2); background: rgba(212, 175, 55, 0.18); }
+    .mem-card.open { border-color: var(--gold2); background: rgba(212, 175, 55, 0.22); }
     .mem-card.done { border-color: var(--ok); opacity: 0.75; }
     input, textarea, select {
       width: 100%;
@@ -317,10 +324,7 @@
       border-radius: 18px;
       padding: 18px;
     }
-    .q-item {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-    }
+    .q-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
     .q-text { font-size: 0.84rem; font-weight: 600; margin-bottom: 8px; }
     .q-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
     .q-opt {
@@ -414,8 +418,8 @@
           <div id="tttRoomBox" style="display:none;">
             <div class="room-row">
               <input type="text" id="tttCode" maxlength="4" placeholder="Código 4 dígitos" />
-              <button class="btn-out" onclick="joinTTT()">Entrar</button>
-              <button class="btn-out" onclick="createTTT()">Criar</button>
+              <button class="btn-out" onclick="joinTTT()">Entrar (O)</button>
+              <button class="btn-out" onclick="createTTT()">Criar (X)</button>
             </div>
             <small id="tttRoomInfo" style="color:var(--gold2); display:block; margin-bottom:8px;"></small>
           </div>
@@ -439,8 +443,8 @@
           <div id="memRoomBox" style="display:none;">
             <div class="room-row">
               <input type="text" id="memCode" maxlength="4" placeholder="Código 4 dígitos" />
-              <button class="btn-out" onclick="joinMem()">Entrar</button>
-              <button class="btn-out" onclick="createMem()">Criar</button>
+              <button class="btn-out" onclick="joinMem()">Entrar (J2)</button>
+              <button class="btn-out" onclick="createMem()">Criar (J1)</button>
             </div>
             <small id="memRoomInfo" style="color:var(--gold2); display:block; margin-bottom:8px;"></small>
           </div>
@@ -450,7 +454,6 @@
       </section>
 
       <section id="scr-profile" class="screen">
-        <!-- Botão de Questionário de Satisfação no topo do Perfil -->
         <button class="btn-gold" style="margin-bottom:14px;" onclick="openSurvey()">
           📋 Questionário de Satisfação do Teste (30 questões)
         </button>
@@ -543,8 +546,7 @@
   <script>
     // =========================================================================
     // CONFIGURAÇÃO DO FIREBASE (taqq-fdb58) & WHATSAPP PARA FEEDBACK
-    // Coloque seu número com DDD se quiser abrir direto na sua conversa (ex: "5586999999999")
-    // Deixando "" abre o WhatsApp para o testador escolher seu contato.
+    // Coloque seu número com DDI+DDD para abrir direto no seu chat (ex: "5586999999999")
     // =========================================================================
     const OWNER_WHATSAPP = "";
 
@@ -561,6 +563,7 @@
     try {
       firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
+      db.settings({ experimentalAutoDetectLongPolling: true });
     } catch (e) { console.error(e); }
 
     function loadStore(k, def) {
@@ -738,7 +741,6 @@
       });
     }
 
-    // Taqq (+1) e Traqq (-1) mutuamente exclusivos
     async function reactPost(id, type) {
       if (!user || !db) return;
       const p = posts.find(x => x.id === id);
@@ -815,7 +817,7 @@
     }
 
     // =========================================================================
-    // QUESTIONÁRIO DE SATISFAÇÃO (30 QUESTÕES DE PESQUISA DE MERCADO)
+    // QUESTIONÁRIO DE SATISFAÇÃO (30 QUESTÕES)
     // =========================================================================
     const SURVEY_Q = [
       "1. Clareza da proposta de 1 postagem por dia (tacada única)",
@@ -853,8 +855,7 @@
 
     function openSurvey() {
       surveyAns = {};
-      const wrap = document.getElementById("surveyQuestions");
-      wrap.innerHTML = SURVEY_Q.map((q, idx) => `
+      document.getElementById("surveyQuestions").innerHTML = SURVEY_Q.map((q, idx) => `
         <div class="q-item">
           <div class="q-text">${q}</div>
           <div class="q-scale">
@@ -869,9 +870,7 @@
 
     function setAns(idx, val) {
       surveyAns[idx + 1] = val;
-      for (let n = 1; n <= 5; n++) {
-        document.getElementById(`q_${idx}_${n}`).classList.toggle("sel", n === val);
-      }
+      for (let n = 1; n <= 5; n++) document.getElementById(`q_${idx}_${n}`).classList.toggle("sel", n === val);
     }
 
     async function submitSurvey() {
@@ -894,8 +893,7 @@
       const resumo = `📋 *Pesquisa Taqq* (${user ? user.handle : "@anonimo"})\n⭐ Média Geral: *${media}/5*\nNotas Q1-Q30: ${vals.join(",")}${comment ? "\n💬 Comentário: " + comment : ""}`;
       closeSurvey();
       toast("✅ Feedback salvo! Abrindo WhatsApp...");
-      const url = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(resumo)}`;
-      window.open(url, "_blank");
+      window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(resumo)}`, "_blank");
     }
 
     function go(name) {
@@ -917,130 +915,270 @@
       document.getElementById("boxMem").style.display = t === "mem" ? "block" : "none";
     }
 
-    // JOGO DA VELHA
-    let ttt = Array(9).fill(""), tttEnd = false, tttMode = "bot", tttTurn = "X", tttRoom = null, tttUnsub = null;
+    // =========================================================================
+    // JOGO DA VELHA (Tempo Real + Trava de Turno)
+    // =========================================================================
+    let ttt = Array(9).fill(""), tttEnd = false, tttMode = "bot", tttTurn = "X", tttRole = "X", tttRoom = null, tttUnsub = null, tttRewarded = false;
+
     function setTTTMode(m) {
       tttMode = m;
+      tttRole = "X";
+      if (tttUnsub) { tttUnsub(); tttUnsub = null; }
+      tttRoom = null;
+      document.getElementById("tttRoomInfo").textContent = "";
       document.getElementById("tttBotBtn").classList.toggle("active", m === "bot");
       document.getElementById("tttMpBtn").classList.toggle("active", m === "mp");
       document.getElementById("tttRoomBox").style.display = m === "mp" ? "block" : "none";
       initTTT();
     }
+
     function initTTT() {
-      ttt = Array(9).fill(""); tttEnd = false; tttTurn = "X";
-      document.getElementById("tttMsg").textContent = "Vez de X"; drawTTT();
-      if (tttMode === "mp" && tttRoom && db) db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: "X" });
+      ttt = Array(9).fill(""); tttEnd = false; tttTurn = "X"; tttRewarded = false;
+      drawTTT();
+      if (tttMode === "mp" && tttRoom && db) {
+        db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: "X" });
+      }
     }
+
     function drawTTT() {
-      document.getElementById("tttGrid").innerHTML = ttt.map((v, i) => `<button class="ttt-cell" onclick="playTTT(${i})">${v}</button>`).join("");
+      const grid = document.getElementById("tttGrid");
+      const msg = document.getElementById("tttMsg");
+      const locked = (tttMode === "mp" && tttRoom && tttTurn !== tttRole && !tttEnd);
+      grid.classList.toggle("board-locked", locked);
+      grid.innerHTML = ttt.map((v, i) => `<button class="ttt-cell" onclick="playTTT(${i})">${v}</button>`).join("");
+
+      const winner = checkTTT(ttt);
+      if (winner) {
+        msg.textContent = winner === "E" ? "🤝 Empate!" : (winner === tttRole ? "🎉 Você venceu! (+1 Bronze)" : `Vitória de ${winner}!`);
+      } else if (tttMode === "mp" && tttRoom) {
+        msg.textContent = tttTurn === tttRole ? `🟢 SUA VEZ (${tttRole})` : `⏳ Aguardando adversário (${tttTurn})...`;
+      } else {
+        msg.textContent = tttTurn === "X" ? "Sua vez (X)" : "Bot pensando...";
+      }
     }
+
     function checkTTT(b) {
       const L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
       for (const [a,c,d] of L) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
       return b.includes("") ? null : "E";
     }
+
     function playTTT(i) {
       if (tttEnd || ttt[i]) return;
-      ttt[i] = tttTurn; drawTTT();
-      let r = checkTTT(ttt);
-      if (tttMode === "mp" && tttRoom && db) {
-        db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: tttTurn === "X" ? "O" : "X" });
+      if (tttMode === "mp") {
+        if (!tttRoom) return toast("Crie ou entre em uma sala de 4 dígitos!");
+        if (tttTurn !== tttRole) return toast("Aguarde a vez do adversário!");
+        ttt[i] = tttRole;
+        const nextTurn = tttRole === "X" ? "O" : "X";
+        const r = checkTTT(ttt);
         if (r) endTTT(r);
+        drawTTT();
+        db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: nextTurn });
         return;
       }
+      ttt[i] = "X"; tttTurn = "O"; drawTTT();
+      const r = checkTTT(ttt);
       if (r) return endTTT(r);
       setTimeout(() => {
         const free = ttt.map((v, idx) => v === "" ? idx : null).filter(v => v !== null);
         if (free.length) ttt[free[Math.floor(Math.random() * free.length)]] = "O";
-        drawTTT();
+        tttTurn = "X";
         const r2 = checkTTT(ttt);
         if (r2) endTTT(r2);
-      }, 240);
+        drawTTT();
+      }, 260);
     }
+
     function endTTT(r) {
       tttEnd = true;
-      if (r === "X" && user) {
-        user.boosters.bronze += 1; saveStore("taqq_live_user", user); render();
-        document.getElementById("tttMsg").textContent = "🎉 Vitória! +1 Bronze";
-        toast("🥉 +1 Impulsionador Bronze!");
-      } else document.getElementById("tttMsg").textContent = r === "E" ? "🤝 Empate!" : `Vitória de ${r}!`;
+      if (r === tttRole && !tttRewarded && user) {
+        tttRewarded = true;
+        user.boosters.bronze += 1;
+        saveStore("taqq_live_user", user);
+        render();
+        toast("🥉 Vitória! +1 Impulsionador Bronze!");
+      }
     }
-    function createTTT() { document.getElementById("tttCode").value = String(Math.floor(1000 + Math.random() * 9000)); joinTTT(); }
+
+    function createTTT() {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("tttCode").value = code;
+      tttRole = "X";
+      connectTTTRoom(code, true);
+    }
+
     function joinTTT() {
-      const c = document.getElementById("tttCode").value.trim();
-      if (c.length !== 4 || !db) return toast("Digite 4 dígitos!");
-      tttRoom = c; if (tttUnsub) tttUnsub();
-      document.getElementById("tttRoomInfo").textContent = `Sala ${c} conectada!`;
-      tttUnsub = db.collection("rooms_ttt").doc(c).onSnapshot(doc => {
+      const code = document.getElementById("tttCode").value.trim();
+      if (code.length !== 4 || !db) return toast("Digite 4 dígitos!");
+      tttRole = "O";
+      connectTTTRoom(code, false);
+    }
+
+    function connectTTTRoom(code, isCreator) {
+      tttRoom = code;
+      if (tttUnsub) tttUnsub();
+      document.getElementById("tttRoomInfo").textContent = `Sala ${code} ativa — Você é o jogador ${tttRole}.`;
+      if (isCreator) initTTT();
+      tttUnsub = db.collection("rooms_ttt").doc(code).onSnapshot(doc => {
         if (doc.exists) {
-          ttt = doc.data().board; tttTurn = doc.data().turn; tttEnd = !!checkTTT(ttt);
-          document.getElementById("tttMsg").textContent = tttEnd ? "Partida finalizada!" : `Vez de ${tttTurn}`;
+          const d = doc.data();
+          ttt = d.board || Array(9).fill("");
+          tttTurn = d.turn || "X";
+          const res = checkTTT(ttt);
+          if (res) endTTT(res);
+          else { tttEnd = false; tttRewarded = false; }
           drawTTT();
-        } else initTTT();
+        }
       });
     }
 
-    // JOGO DA MEMÓRIA
+    // =========================================================================
+    // JOGO DA MEMÓRIA (Tempo Real Carta por Carta + Trava de Turno)
+    // =========================================================================
     const EMJ = ["⛳","🏆","💎","🔥","⚡","👑","🦁","🦅","🚀","🎯","🎲","🎸","☕","🍕","🥑","🌵","🌙","☀️","⭐","🌈","🦋","🐬","🦊","🦉","🧭","⌚","📚","🎨","🎭","🎻","🏀","⚽","🎾","🏄","🚲","🛸","🍀","🌺","🍉","🍓","🍩","🧊","🔮","🧿","🗝️","🛡️","⚔️","🪙"];
-    let mTotal = 12, mMode = "bot", mCards = [], mOpen = [], mDone = 0, mLock = false, mTurn = 1, mRoom = null, mUnsub = null;
+    let mTotal = 12, mMode = "bot", mCards = [], mOpen = [], mDone = 0, mLock = false, mTurn = 1, mRole = 1, mScores = { 1: 0, 2: 0 }, mRoom = null, mUnsub = null, mRewarded = false;
+
     function setMemMode(m) {
       mMode = m;
+      mRole = 1;
+      if (mUnsub) { mUnsub(); mUnsub = null; }
+      mRoom = null;
+      document.getElementById("memRoomInfo").textContent = "";
       document.getElementById("memBotBtn").classList.toggle("active", m === "bot");
       document.getElementById("memMpBtn").classList.toggle("active", m === "mp");
       document.getElementById("memRoomBox").style.display = m === "mp" ? "block" : "none";
       initMem(mTotal);
     }
+
     function initMem(n, btn) {
-      mTotal = n; mOpen = []; mDone = 0; mLock = false; mTurn = 1;
+      mTotal = n; mOpen = []; mDone = 0; mLock = false; mTurn = 1; mScores = { 1: 0, 2: 0 }; mRewarded = false;
       if (btn) { btn.parentElement.querySelectorAll(".btn-out").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
       const base = EMJ.slice(0, n / 2);
       mCards = [...base, ...base].sort(() => Math.random() - 0.5).map((e, i) => ({ i, e, o: false, d: false }));
       drawMem();
-      if (mMode === "mp" && mRoom && db) db.collection("rooms_mem").doc(mRoom).set({ total: mTotal, cards: mCards, done: 0, turn: 1 });
+      if (mMode === "mp" && mRoom && db) syncMemRoom();
     }
+
+    function syncMemRoom() {
+      if (!mRoom || !db) return;
+      db.collection("rooms_mem").doc(mRoom).set({
+        total: mTotal,
+        cards: mCards,
+        open: mOpen,
+        done: mDone,
+        turn: mTurn,
+        scores: mScores
+      });
+    }
+
     function drawMem() {
       const g = document.getElementById("memGrid");
-      g.className = mTotal >= 48 ? "mem-grid dense" : "mem-grid";
+      const locked = (mMode === "mp" && mRoom && mTurn !== mRole && mDone < mTotal / 2);
+      g.className = (mTotal >= 48 ? "mem-grid dense" : "mem-grid") + (locked ? " board-locked" : "");
       g.innerHTML = mCards.map(c => `<div class="mem-card ${c.o?"open":""} ${c.d?"done":""}" onclick="flip(${c.i})">${c.o||c.d?c.e:"✦"}</div>`).join("");
-      document.getElementById("memMsg").textContent = mMode === "mp" ? `Pares: ${mDone}/${mTotal / 2} | Turno: Jogador ${mTurn}` : `Pares: ${mDone} / ${mTotal / 2}`;
+
+      const msg = document.getElementById("memMsg");
+      if (mDone === mTotal / 2) {
+        if (mMode === "mp" && mRoom) {
+          const win = mScores[1] === mScores[2] ? "🤝 Empate!" : (mScores[mRole] > mScores[mRole === 1 ? 2 : 1] ? "🎉 Você venceu!" : "Adversário venceu!");
+          msg.textContent = `${win} (J1: ${mScores[1]} | J2: ${mScores[2]})`;
+        } else {
+          msg.textContent = `🎉 Concluído! (${mDone}/${mTotal / 2} pares)`;
+        }
+      } else if (mMode === "mp" && mRoom) {
+        const turnTxt = mTurn === mRole ? `🟢 SUA VEZ (J${mRole})` : `⏳ Vez de J${mTurn}`;
+        msg.textContent = `${turnTxt} · J1: ${mScores[1]} | J2: ${mScores[2]}`;
+      } else {
+        msg.textContent = `Pares: ${mDone} / ${mTotal / 2}`;
+      }
     }
+
+    function rewardMem() {
+      if (mRewarded || !user) return;
+      mRewarded = true;
+      const rw = { 12: [2, null], 24: [4, "prata"], 48: [8, "ouro"], 96: [16, "diamante"] }[mTotal];
+      user.taqqs += rw[0];
+      if (rw[1]) user.boosters[rw[1]] += 1;
+      saveStore("taqq_live_user", user);
+      render();
+      toast(`🎉 Concluído! +${rw[0]} Taqqs!`);
+    }
+
     function flip(i) {
       if (mLock || mCards[i].o || mCards[i].d) return;
-      mCards[i].o = true; mOpen.push(mCards[i]); drawMem();
+      if (mMode === "mp") {
+        if (!mRoom) return toast("Crie ou entre em uma sala de 4 dígitos!");
+        if (mTurn !== mRole) return toast("Aguarde a vez do adversário!");
+        if (mOpen.length >= 2) return;
+      }
+
+      // Vira a carta e já sincroniza na hora (mesmo a primeira carta!)
+      mCards[i].o = true;
+      mOpen.push(i);
+      drawMem();
+      if (mMode === "mp") syncMemRoom();
+
       if (mOpen.length === 2) {
         mLock = true;
-        const [a, b] = mOpen;
+        const [idxA, idxB] = mOpen;
+        const a = mCards[idxA], b = mCards[idxB];
         if (a.e === b.e) {
-          a.d = b.d = true; mDone++; mOpen = []; mLock = false; drawMem();
-          if (mMode === "mp" && mRoom && db) db.collection("rooms_mem").doc(mRoom).set({ total: mTotal, cards: mCards, done: mDone, turn: mTurn });
-          if (mDone === mTotal / 2 && user) {
-            const rw = { 12: [2, null], 24: [4, "prata"], 48: [8, "ouro"], 96: [16, "diamante"] }[mTotal];
-            user.taqqs += rw[0]; if (rw[1]) user.boosters[rw[1]] += 1;
-            saveStore("taqq_live_user", user); render();
-            toast(`🎉 Concluído! +${rw[0]} Taqqs!`);
-          }
+          setTimeout(() => {
+            a.d = b.d = true;
+            mDone++;
+            mScores[mTurn] = (mScores[mTurn] || 0) + 1;
+            mOpen = [];
+            mLock = false;
+            drawMem();
+            if (mMode === "mp") syncMemRoom();
+            if (mDone === mTotal / 2) rewardMem();
+          }, 300);
         } else {
           setTimeout(() => {
-            a.o = b.o = false; mOpen = []; mLock = false;
+            a.o = b.o = false;
+            mOpen = [];
+            mLock = false;
             if (mMode === "mp") mTurn = mTurn === 1 ? 2 : 1;
             drawMem();
-            if (mMode === "mp" && mRoom && db) db.collection("rooms_mem").doc(mRoom).set({ total: mTotal, cards: mCards, done: mDone, turn: mTurn });
-          }, 550);
+            if (mMode === "mp") syncMemRoom();
+          }, 800);
         }
       }
     }
-    function createMem() { document.getElementById("memCode").value = String(Math.floor(1000 + Math.random() * 9000)); joinMem(); }
+
+    function createMem() {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("memCode").value = code;
+      mRole = 1;
+      connectMemRoom(code, true);
+    }
+
     function joinMem() {
-      const c = document.getElementById("memCode").value.trim();
-      if (c.length !== 4 || !db) return toast("Digite 4 dígitos!");
-      mRoom = c; if (mUnsub) mUnsub();
-      document.getElementById("memRoomInfo").textContent = `Sala ${c} conectada!`;
-      mUnsub = db.collection("rooms_mem").doc(c).onSnapshot(doc => {
+      const code = document.getElementById("memCode").value.trim();
+      if (code.length !== 4 || !db) return toast("Digite 4 dígitos!");
+      mRole = 2;
+      connectMemRoom(code, false);
+    }
+
+    function connectMemRoom(code, isCreator) {
+      mRoom = code;
+      if (mUnsub) mUnsub();
+      document.getElementById("memRoomInfo").textContent = `Sala ${code} ativa — Você é o Jogador ${mRole}.`;
+      if (isCreator) initMem(mTotal);
+      mUnsub = db.collection("rooms_mem").doc(code).onSnapshot(doc => {
         if (doc.exists) {
           const d = doc.data();
-          mTotal = d.total; mCards = d.cards; mDone = d.done; mTurn = d.turn; mOpen = []; mLock = false;
+          mTotal = d.total || 12;
+          mCards = d.cards || [];
+          mOpen = d.open || [];
+          mDone = d.done || 0;
+          mTurn = d.turn || 1;
+          mScores = d.scores || { 1: 0, 2: 0 };
+          mLock = mOpen.length >= 2;
+          if (mDone < mTotal / 2) mRewarded = false;
+          else if (mDone === mTotal / 2 && mScores[mRole] >= mScores[mRole === 1 ? 2 : 1]) rewardMem();
           drawMem();
-        } else initMem(mTotal);
+        }
       });
     }
 
