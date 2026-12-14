@@ -279,7 +279,6 @@
     .inv-box { background: var(--elev); border-radius: 10px; padding: 10px; text-align: center; font-size: 0.8rem; }
     .inv-box strong { display: block; font-size: 1.1rem; color: var(--gold2); }
 
-    /* Chave (Toggle Switch) de Notificações */
     .setting-row {
       display: flex;
       align-items: center;
@@ -323,7 +322,6 @@
     .switch input:checked + .slider { background: var(--gold2); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    /* Aviso de Notificação no Topo */
     .notif-banner {
       position: fixed;
       top: 66px;
@@ -679,7 +677,6 @@
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     }
 
-    // Força atualização ignorando cache (resolve iOS/iPhone PWA)
     function forceRefresh() {
       toast("🔄 Atualizando Taqq...");
       const base = window.location.origin + window.location.pathname;
@@ -1239,12 +1236,13 @@
     }
 
     // =========================================================================
-    // JOGO DA MEMÓRIA (Tempo Real Carta por Carta + Trava de Turno)
+    // JOGO DA MEMÓRIA (Tempo Real Carta por Carta + Trava de Turno Corrigida)
     // =========================================================================
     const EMJ = ["⛳","🏆","💎","🔥","⚡","👑","🦁","🦅","🚀","🎯","🎲","🎸","☕","🍕","🥑","🌵","🌙","☀️","⭐","🌈","🦋","🐬","🦊","🦉","🧭","⌚","📚","🎨","🎭","🎻","🏀","⚽","🎾","🏄","🚲","🛸","🍀","🌺","🍉","🍓","🍩","🧊","🔮","🧿","🗝️","🛡️","⚔️","🪙"];
-    let mTotal = 12, mMode = "bot", mCards = [], mOpen = [], mDone = 0, mLock = false, mTurn = 1, mRole = 1, mScores = { 1: 0, 2: 0 }, mRoom = null, mUnsub = null, mRewarded = false;
+    let mTotal = 12, mMode = "bot", mCards = [], mOpen = [], mDone = 0, mLock = false, mTurn = 1, mRole = 1, mScores = { 1: 0, 2: 0 }, mRoom = null, mUnsub = null, mRewarded = false, mTimer = null;
 
     function setMemMode(m) {
+      clearTimeout(mTimer);
       mMode = m; mRole = 1;
       if (mUnsub) { mUnsub(); mUnsub = null; }
       mRoom = null;
@@ -1256,6 +1254,7 @@
     }
 
     function initMem(n, btn) {
+      clearTimeout(mTimer);
       mTotal = n; mOpen = []; mDone = 0; mLock = false; mTurn = 1; mScores = { 1: 0, 2: 0 }; mRewarded = false;
       if (btn) { btn.parentElement.querySelectorAll(".btn-out").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
       const base = EMJ.slice(0, n / 2);
@@ -1305,7 +1304,7 @@
     }
 
     function flip(i) {
-      if (mLock || mCards[i].o || mCards[i].d) return;
+      if (mLock || !mCards[i] || mCards[i].o || mCards[i].d) return;
       if (mMode === "mp") {
         if (!mRoom) return toast("Crie ou entre em uma sala de 4 dígitos!");
         if (mTurn !== mRole) return toast("Aguarde a vez do adversário!");
@@ -1320,19 +1319,33 @@
       if (mOpen.length === 2) {
         mLock = true;
         const [idxA, idxB] = mOpen;
-        const a = mCards[idxA], b = mCards[idxB];
-        if (a.e === b.e) {
-          setTimeout(() => {
-            a.d = b.d = true; mDone++;
+        const isMatch = mCards[idxA] && mCards[idxB] && mCards[idxA].e === mCards[idxB].e;
+        clearTimeout(mTimer);
+
+        if (isMatch) {
+          mTimer = setTimeout(() => {
+            if (mCards[idxA] && mCards[idxB]) {
+              mCards[idxA].d = true;
+              mCards[idxB].d = true;
+              mCards[idxA].o = false;
+              mCards[idxB].o = false;
+            }
+            mDone++;
             mScores[mTurn] = (mScores[mTurn] || 0) + 1;
-            mOpen = []; mLock = false;
+            mOpen = [];
+            mLock = false;
             drawMem();
             if (mMode === "mp") syncMemRoom();
             if (mDone === mTotal / 2) rewardMem();
-          }, 300);
+          }, 350);
         } else {
-          setTimeout(() => {
-            a.o = b.o = false; mOpen = []; mLock = false;
+          mTimer = setTimeout(() => {
+            if (mCards[idxA] && mCards[idxB]) {
+              mCards[idxA].o = false;
+              mCards[idxB].o = false;
+            }
+            mOpen = [];
+            mLock = false;
             if (mMode === "mp") mTurn = mTurn === 1 ? 2 : 1;
             drawMem();
             if (mMode === "mp") syncMemRoom();
@@ -1356,6 +1369,7 @@
     }
 
     function connectMemRoom(code, isCreator) {
+      clearTimeout(mTimer);
       mRoom = code;
       if (mUnsub) mUnsub();
       document.getElementById("memRoomInfo").textContent = `Sala ${code} ativa — Você é o Jogador ${mRole}.`;
