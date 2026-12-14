@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#0B0D14" />
   <meta name="description" content="Taqq — Uma tacada por dia em até 280 caracteres." />
   <title>Taqq</title>
@@ -69,7 +72,7 @@
     }
     .hdr-left { display: flex; align-items: center; justify-content: flex-start; }
     .hdr-center { text-align: center; }
-    .hdr-right { display: flex; align-items: center; justify-content: flex-end; }
+    .hdr-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
     .brand-title { font-size: 1.4rem; font-weight: 900; color: var(--gold2); letter-spacing: -0.5px; }
     .stat-pill {
       background: var(--elev);
@@ -88,6 +91,9 @@
       height: 34px;
       border-radius: 50%;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
     }
     main { flex: 1; padding: 14px; }
     .screen { display: none; }
@@ -450,6 +456,7 @@
         <span class="brand-title">Taqq</span>
       </div>
       <div class="hdr-right">
+        <button class="icon-btn" onclick="forceRefresh()" title="Atualizar aplicativo (ignora cache)">↻</button>
         <button class="icon-btn" id="btnTheme" onclick="toggleTheme()" title="Alternar Modo Claro/Escuro">☀️</button>
       </div>
     </header>
@@ -546,7 +553,6 @@
             </div>
           </div>
 
-          <!-- Chave de Notificações de Novos Taqqs e Atualizações -->
           <div class="setting-row">
             <div>
               <strong>🔔 Notificações de novos Taqqs</strong>
@@ -673,6 +679,15 @@
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     }
 
+    // Força atualização ignorando cache (resolve iOS/iPhone PWA)
+    function forceRefresh() {
+      toast("🔄 Atualizando Taqq...");
+      const base = window.location.origin + window.location.pathname;
+      setTimeout(() => {
+        window.location.replace(base + "?v=" + Date.now());
+      }, 250);
+    }
+
     async function hashPass(str) {
       if (window.crypto && crypto.subtle) {
         const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("taqq_salt_" + str));
@@ -704,9 +719,6 @@
       saveStore("taqq_theme", next);
     }
 
-    // =========================================================================
-    // SISTEMA DE NOTIFICAÇÕES (ATIVAR/DESATIVAR NO PERFIL)
-    // =========================================================================
     async function toggleNotifications(checked) {
       notifEnabled = checked;
       saveStore("taqq_notif_v1", notifEnabled);
