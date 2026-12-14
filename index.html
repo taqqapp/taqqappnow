@@ -636,8 +636,8 @@
 
           <div class="setting-row">
             <div>
-              <strong>🔔 Notificações de novos Taqqs</strong>
-              <small>Receba avisos sempre que houver novos posts ou atualizações</small>
+              <strong>🔔 Notificações (Taqqs e Grupos)</strong>
+              <small>Avisa sobre novos Taqqs, curtidas e mensagens nos grupos</small>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggleNotif" onchange="toggleNotifications(this.checked)" />
@@ -901,6 +901,9 @@
     let posts = [];
     let topTab = "users";
     let initialFeedLoaded = false;
+    let initialGroupsLoaded = false;
+    let groupLastTs = {};
+    let pendingNotifGroupId = null;
     let notifTimer = null;
 
     let myGroups = [];
@@ -929,33 +932,64 @@
       notifEnabled = checked;
       saveStore("taqq_notif_v1", notifEnabled);
       if (notifEnabled) {
-        if ("Notification" in window && Notification.permission === "default") {
-          try { await Notification.requestPermission(); } catch (e) {}
+        if ("Notification" in window) {
+          try {
+            const perm = await Notification.requestPermission();
+            if (perm === "granted") toast("🔔 Notificações do sistema ativadas!");
+            else toast("🔔 Avisos internos ativados (ative permissões no celular para barra superior).");
+          } catch (e) {
+            toast("🔔 Notificações ativadas!");
+          }
+        } else {
+          toast("🔔 Avisos internos ativados! (No iPhone, instale o app na Tela de Início.)");
         }
-        toast("🔔 Notificações ativadas!");
       } else {
         toast("🔕 Notificações desativadas.");
       }
     }
 
-    function notifyUpdate(title, body) {
+    function notifyUpdate(title, body, groupId = null) {
       if (!notifEnabled) return;
+      pendingNotifGroupId = groupId;
       const banner = document.getElementById("notifBanner");
       document.getElementById("notifTitle").textContent = title;
-      document.getElementById("notifBody").textContent = body.length > 70 ? body.slice(0, 70) + "..." : body;
+      document.getElementById("notifBody").textContent = body.length > 75 ? body.slice(0, 75) + "..." : body;
       banner.classList.add("show");
       clearTimeout(notifTimer);
-      notifTimer = setTimeout(() => banner.classList.remove("show"), 4500);
+      notifTimer = setTimeout(() => banner.classList.remove("show"), 5000);
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+      }
 
       if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification(title, { body, icon: "icon.svg" }); } catch (e) {}
+        try {
+          const n = new Notification(title, {
+            body,
+            icon: "icon.svg",
+            badge: "icon.svg",
+            tag: groupId ? "taqq_grp_" + groupId : "taqq_upd"
+          });
+          n.onclick = () => {
+            window.focus();
+            if (groupId) openGroupChat(groupId);
+            else go("feed");
+            n.close();
+          };
+        } catch (e) {}
       }
     }
 
     function closeNotifBanner() {
       document.getElementById("notifBanner").classList.remove("show");
-      go("feed");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (pendingNotifGroupId) {
+        const gId = pendingNotifGroupId;
+        pendingNotifGroupId = null;
+        openGroupChat(gId);
+      } else {
+        go("feed");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
     function saveUser() {
@@ -1027,7 +1061,7 @@
       user = null;
       if (grpUnsub) { grpUnsub(); grpUnsub = null; }
       if (invUnsub) { invUnsub(); invUnsub = null; }
-      myGroups = []; myInvites = [];
+      myGroups = []; myInvites = []; initialGroupsLoaded = false; groupLastTs = {};
       try { localStorage.removeItem("taqq_auth_v4"); } catch (e) {}
       document.getElementById("loginInput").value = "";
       document.getElementById("loginPass").value = "";
@@ -1054,10 +1088,27 @@
       if (!db || !user) return;
       if (grpUnsub) grpUnsub();
       if (invUnsub) invUnsub();
+      initialGroupsLoaded = false;
+      groupLastTs = {};
 
       grpUnsub = db.collection("groups").where("members", "array-contains", user.handle).onSnapshot(snap => {
-        myGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        if (initialGroupsLoaded && notifEnabled) {
+          list.forEach(g => {
+            const prevTs = groupLastTs[g.id] || 0;
+            const curTs = g.lastMsgTs || 0;
+            if (curTs > prevTs && g.lastMsgAuthor && g.lastMsgAuthor !== user.handle && activeGroupId !== g.id) {
+              notifyUpdate(`💬 ${g.name}`, `${g.lastMsgAuthor}: ${g.lastMsgText || "Nova mensagem"}`, g.id);
+            }
+          });
+        }
+
+        list.forEach(g => { groupLastTs[g.id] = g.lastMsgTs || 0; });
+        myGroups = list;
+        initialGroupsLoaded = true;
         renderGroups();
+
         if (activeGroupId) {
           const cur = myGroups.find(g => g.id === activeGroupId);
           if (cur) {
@@ -1106,7 +1157,7 @@
             <div class="grp-item">
               <div>
                 <strong>${String(g.name || "").replace(/</g, "&lt;")}</strong>
-                <small>👥 ${(g.members || []).length} membro(s)</small>
+                <small>👥 ${(g.members || []).length} membro(s)${g.lastMsgText ? " · " + String(g.lastMsgText).slice(0, 26) : ""}</small>
               </div>
               <button class="btn-out" onclick="openGroupChat('${g.id}')">💬 Abrir</button>
             </div>
@@ -1144,6 +1195,9 @@
         owner: user.handle,
         members: [user.handle],
         invites: [],
+        lastMsgTs: 0,
+        lastMsgAuthor: "",
+        lastMsgText: "",
         ts: Date.now()
       });
       closeModal("modalCreateGroup");
@@ -1244,12 +1298,19 @@
       const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
+      const now = Date.now();
+      const cleanText = text.slice(0, 280);
       await db.collection("groups").doc(activeGroupId).collection("messages").add({
         author: user.handle,
-        text: text.slice(0, 280),
+        text: cleanText,
         likes: 0,
         by: [],
-        ts: Date.now()
+        ts: now
+      });
+      await db.collection("groups").doc(activeGroupId).update({
+        lastMsgTs: now,
+        lastMsgAuthor: user.handle,
+        lastMsgText: cleanText.slice(0, 120)
       });
     }
 
