@@ -63,13 +63,14 @@
       background: var(--glass);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 1.35rem; font-weight: 800; color: var(--gold2); letter-spacing: -0.5px; }
-    .hdr-right { display: flex; align-items: center; gap: 8px; }
+    .hdr-left { display: flex; align-items: center; justify-content: flex-start; }
+    .hdr-center { text-align: center; }
+    .hdr-right { display: flex; align-items: center; justify-content: flex-end; }
+    .brand-title { font-size: 1.4rem; font-weight: 900; color: var(--gold2); letter-spacing: -0.5px; }
     .stat-pill {
       background: var(--elev);
       border: 1px solid var(--border);
@@ -91,6 +92,20 @@
     main { flex: 1; padding: 14px; }
     .screen { display: none; }
     .screen.active { display: block; }
+    .tip-box {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, var(--card) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+    .tip-box strong { color: var(--gold2); display: block; margin-bottom: 2px; font-size: 0.75rem; }
     .banner {
       background: var(--card);
       border: 1px solid var(--border);
@@ -244,7 +259,7 @@
     }
     .mem-card.open { border-color: var(--gold2); background: rgba(212, 175, 55, 0.22); }
     .mem-card.done { border-color: var(--ok); opacity: 0.75; }
-    input, textarea, select {
+    input[type="text"], input[type="password"], textarea, select {
       width: 100%;
       background: var(--elev);
       color: var(--text);
@@ -257,6 +272,74 @@
     .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
     .inv-box { background: var(--elev); border-radius: 10px; padding: 10px; text-align: center; font-size: 0.8rem; }
     .inv-box strong { display: block; font-size: 1.1rem; color: var(--gold2); }
+
+    /* Chave (Toggle Switch) de Notificações */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    .setting-row strong { display: block; font-size: 0.84rem; }
+    .setting-row small { color: var(--muted); font-size: 0.72rem; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+    .switch input:checked + .slider { background: var(--gold2); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Aviso de Notificação no Topo */
+    .notif-banner {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 452px;
+      background: var(--card);
+      border: 1.5px solid var(--gold2);
+      border-radius: 14px;
+      padding: 10px 14px;
+      z-index: 210;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+    .notif-banner.show { display: flex; }
+    .notif-banner strong { display: block; font-size: 0.82rem; color: var(--gold2); }
+    .notif-banner span { font-size: 0.76rem; color: var(--text); }
+
     .nav {
       position: fixed;
       bottom: 0;
@@ -306,7 +389,7 @@
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -360,31 +443,27 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">
-        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="gBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F3D078"/>
-              <stop offset="52%" stop-color="#D4AF37"/>
-              <stop offset="100%" stop-color="#996515"/>
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#gBg)"/>
-          <path d="M12 22C21 12.5 39 11.5 52 18" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M29 15.5C26 27 21 38 18 46.5C22 46.5 27.5 41.5 31.5 36.5C34.5 30 41.5 26 47 29.5C52 32.8 51.5 41.5 45.5 45.5C39.5 49.5 31 45.5 31.5 36.5" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M42.5 41C46.5 44.5 49.5 48.5 53.5 51.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
-          <circle cx="52" cy="18" r="2.2" fill="#FFFFFF"/>
-        </svg>
+      <div class="hdr-left">
+        <div class="stat-pill" title="Seus Taqqs">⚡ <span id="hdrTaqqs">5</span></div>
+      </div>
+      <div class="hdr-center">
         <span class="brand-title">Taqq</span>
       </div>
       <div class="hdr-right">
-        <div class="stat-pill">⚡ <span id="hdrTaqqs">5</span></div>
-        <button class="icon-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
+        <button class="icon-btn" id="btnTheme" onclick="toggleTheme()" title="Alternar Modo Claro/Escuro">☀️</button>
       </div>
     </header>
 
     <main>
       <section id="scr-feed" class="screen active">
+        <div class="tip-box">
+          <div>
+            <strong>💡 Dica para sua tacada de hoje</strong>
+            <span id="dailyTipText">Vá direto ao ponto: em 280 caracteres, cada palavra conta.</span>
+          </div>
+          <button class="btn-out" onclick="nextTip()" title="Ver próxima dica">↻</button>
+        </div>
+
         <div class="banner">
           <div>
             <strong id="bnTitle">Sua tacada diária está livre!</strong>
@@ -463,19 +542,29 @@
             <div class="avatar" id="pAvatar">@</div>
             <div>
               <div id="pHandle" style="font-weight:800;">@visitante</div>
-              <small style="color:var(--muted);">Conectado ao Taqq em tempo real</small>
+              <small style="color:var(--muted);">Conta protegida por senha na nuvem</small>
             </div>
           </div>
-          <div style="display:flex; gap:6px; margin-bottom:12px;">
-            <input type="text" id="inHandle" maxlength="20" placeholder="Trocar @apelido..." />
-            <button class="btn-out" onclick="saveHandle()">Salvar</button>
+
+          <!-- Chave de Notificações de Novos Taqqs e Atualizações -->
+          <div class="setting-row">
+            <div>
+              <strong>🔔 Notificações de novos Taqqs</strong>
+              <small>Receba avisos sempre que houver novos posts ou atualizações</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleNotif" onchange="toggleNotifications(this.checked)" />
+              <span class="slider"></span>
+            </label>
           </div>
+
           <div class="inv-grid">
             <div class="inv-box"><strong id="cBronze">1</strong>🥉 Bronze</div>
             <div class="inv-box"><strong id="cPrata">0</strong>🥈 Prata</div>
             <div class="inv-box"><strong id="cOuro">0</strong>🥇 Ouro</div>
             <div class="inv-box"><strong id="cDiam">0</strong>💎 Diamante</div>
           </div>
+          <button class="btn-out" style="width:100%; margin-top:8px;" onclick="logout()">🚪 Sair / Trocar de Conta</button>
         </div>
         <div id="myPosts"></div>
         <p style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:16px;">© 2026 Taqq — Todos os direitos reservados.</p>
@@ -496,15 +585,16 @@
     </nav>
   </div>
 
-  <!-- MODAL LOGIN -->
+  <!-- MODAL LOGIN / CADASTRO COM SENHA -->
   <div id="modalLogin" class="modal">
     <div class="modal-box">
-      <strong style="font-size:1.1rem; display:block; margin-bottom:8px;">⛳ Bem-vindo ao Taqq</strong>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-        Escolha seu <strong>@apelido</strong> para entrar. Você terá direito a 1 tacada por dia (até 280 caracteres).
+      <strong style="font-size:1.1rem; display:block; margin-bottom:8px;">⛳ Entrar no Taqq</strong>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+        Escolha seu <strong>@apelido</strong> e uma <strong>senha ou PIN</strong> (mín. 4 dígitos). Se o apelido for novo, sua conta será criada na hora; se já existir, digite sua senha para entrar.
       </p>
-      <input type="text" id="loginInput" maxlength="20" placeholder="ex: daniel_pro" />
-      <button class="btn-gold" style="margin-top:12px;" onclick="doLogin()">Entrar no Taqq</button>
+      <input type="text" id="loginInput" maxlength="20" placeholder="Seu @apelido (ex: daniel_pro)" style="margin-bottom:8px;" />
+      <input type="password" id="loginPass" maxlength="30" placeholder="Sua senha ou PIN (mín. 4 caracteres)" />
+      <button id="btnAuth" class="btn-gold" style="margin-top:12px;" onclick="doAuth()">Entrar / Criar Conta</button>
     </div>
   </div>
 
@@ -541,6 +631,15 @@
     </div>
   </div>
 
+  <!-- AVISO DE NOTIFICAÇÃO EM TEMPO REAL -->
+  <div id="notifBanner" class="notif-banner" onclick="closeNotifBanner()">
+    <div>
+      <strong id="notifTitle">🔔 Novo Taqq!</strong>
+      <span id="notifBody"></span>
+    </div>
+    <button class="btn-out" style="padding:4px 8px;">Ver</button>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -574,9 +673,22 @@
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     }
 
-    let user = loadStore("taqq_live_user", null);
+    async function hashPass(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("taqq_salt_" + str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i);
+      return String(h);
+    }
+
+    let user = loadStore("taqq_auth_v4", null);
+    let notifEnabled = loadStore("taqq_notif_v1", true);
     let posts = [];
     let topTab = "users";
+    let initialFeedLoaded = false;
+    let notifTimer = null;
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -592,28 +704,111 @@
       saveStore("taqq_theme", next);
     }
 
-    function doLogin() {
-      const raw = document.getElementById("loginInput").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-      if (!raw) return toast("Digite um apelido válido!");
-      user = {
-        handle: "@" + raw, taqqs: 5, lastPost: 0, extra: 0, top10Day: "",
-        boosters: { bronze: 1, prata: 0, ouro: 0, diamante: 0 }
-      };
-      saveStore("taqq_live_user", user);
-      document.getElementById("modalLogin").classList.remove("open");
-      render();
-      toast("Bem-vindo, " + user.handle + "!");
+    // =========================================================================
+    // SISTEMA DE NOTIFICAÇÕES (ATIVAR/DESATIVAR NO PERFIL)
+    // =========================================================================
+    async function toggleNotifications(checked) {
+      notifEnabled = checked;
+      saveStore("taqq_notif_v1", notifEnabled);
+      if (notifEnabled) {
+        if ("Notification" in window && Notification.permission === "default") {
+          try { await Notification.requestPermission(); } catch (e) {}
+        }
+        toast("🔔 Notificações de novos Taqqs ativadas!");
+      } else {
+        toast("🔕 Notificações desativadas.");
+      }
     }
 
-    function saveHandle() {
+    function notifyUpdate(title, body) {
+      if (!notifEnabled) return;
+      const banner = document.getElementById("notifBanner");
+      document.getElementById("notifTitle").textContent = title;
+      document.getElementById("notifBody").textContent = body.length > 70 ? body.slice(0, 70) + "..." : body;
+      banner.classList.add("show");
+      clearTimeout(notifTimer);
+      notifTimer = setTimeout(() => banner.classList.remove("show"), 4500);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body, icon: "icon.svg" }); } catch (e) {}
+      }
+    }
+
+    function closeNotifBanner() {
+      document.getElementById("notifBanner").classList.remove("show");
+      go("feed");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function saveUser() {
       if (!user) return;
-      const v = document.getElementById("inHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-      if (!v) return;
-      user.handle = "@" + v;
-      document.getElementById("inHandle").value = "";
-      saveStore("taqq_live_user", user);
-      render();
-      toast("Apelido atualizado!");
+      saveStore("taqq_auth_v4", user);
+      if (db && user.id) {
+        db.collection("users").doc(user.id).set(user, { merge: true }).catch(() => {});
+      }
+    }
+
+    async function doAuth() {
+      if (!db) return toast("Sem conexão com o banco.");
+      const raw = document.getElementById("loginInput").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
+      const pass = document.getElementById("loginPass").value.trim();
+      if (raw.length < 2) return toast("Digite um apelido válido (mín. 2 letras).");
+      if (pass.length < 4) return toast("A senha/PIN precisa ter pelo menos 4 caracteres.");
+
+      const btn = document.getElementById("btnAuth");
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        const docId = raw.toLowerCase();
+        const pHash = await hashPass(pass);
+        const ref = db.collection("users").doc(docId);
+        const snap = await ref.get();
+
+        if (snap.exists) {
+          const data = snap.data();
+          if (data.passHash !== pHash) {
+            btn.disabled = false;
+            btn.textContent = "Entrar / Criar Conta";
+            return toast("❌ Senha incorreta para @" + raw + "!");
+          }
+          user = data;
+          toast("🔓 Bem-vindo de volta, " + user.handle + "!");
+        } else {
+          user = {
+            id: docId,
+            handle: "@" + raw,
+            passHash: pHash,
+            taqqs: 5,
+            lastPost: 0,
+            extra: 0,
+            top10Day: "",
+            boosters: { bronze: 1, prata: 0, ouro: 0, diamante: 0 },
+            createdAt: Date.now()
+          };
+          await ref.set(user);
+          toast("✅ Conta criada e protegida: " + user.handle + "!");
+        }
+
+        saveStore("taqq_auth_v4", user);
+        document.getElementById("modalLogin").classList.remove("open");
+        document.getElementById("loginPass").value = "";
+        render();
+      } catch (e) {
+        console.error(e);
+        toast("Erro ao entrar. Tente novamente.");
+      }
+      btn.disabled = false;
+      btn.textContent = "Entrar / Criar Conta";
+    }
+
+    function logout() {
+      user = null;
+      try { localStorage.removeItem("taqq_auth_v4"); } catch (e) {}
+      document.getElementById("loginInput").value = "";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("modalLogin").classList.add("open");
+      toast("Você saiu da conta.");
     }
 
     function canPost() {
@@ -628,7 +823,7 @@
       const top10 = posts.filter(p => !p.ad && !p.repost).sort((a, b) => b.likes - a.likes).slice(0, 10);
       if (top10.some(p => p.author === user.handle && p.likes > 0)) {
         user.extra += 1; user.top10Day = today;
-        saveStore("taqq_live_user", user);
+        saveUser();
         toast("🏆 Você entrou no Top 10! +1 tacada extra hoje!");
       }
     }
@@ -710,7 +905,7 @@
       const top = posts.filter(p => topTab === "brands" ? p.ad : (!p.ad && !p.repost)).sort((a, b) => b.likes - a.likes).slice(0, 10);
       document.getElementById("topList").innerHTML = top.length
         ? top.map((p, i) => cardHTML(p, i)).join("")
-        : `<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum Taqq no ranking ainda.</p>`;
+        : `<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum Taqq nesta categoria ainda.</p>`;
 
       if (user) {
         const mine = posts.filter(p => p.author === user.handle);
@@ -720,23 +915,25 @@
       }
     }
 
-    async function seedBrandsIfEmpty() {
-      const seeds = [
-        { id: "seed_b1", author: "@AurumCafe", ad: true, text: "Você só tem 1 tacada por dia no Taqq. Não desperdice a sua antes do primeiro espresso. ☕✨", likes: 12, by: [], traqqBy: [], boost: "ouro", ts: Date.now() - 7200000 },
-        { id: "seed_b2", author: "@VeloceEV", ad: true, text: "Silêncio absoluto na estrada. Barulho só nos seus Taqqs. Nova linha 100% elétrica Veloce. ⚡🚗", likes: 9, by: [], traqqBy: [], boost: "diamante", ts: Date.now() - 10800000 },
-        { id: "seed_b3", author: "@ChronosRelogios", ad: true, text: "24 horas parecem muito até você esperar pela sua próxima tacada. Chronos: faça cada segundo valer. ⌚", likes: 7, by: [], traqqBy: [], boost: "prata", ts: Date.now() - 14400000 }
-      ];
-      for (const s of seeds) {
-        const { id, ...data } = s;
-        await db.collection("taqqs").doc(id).set(data);
-      }
-    }
-
     function connectFeed() {
       if (!db) return;
-      db.collection("taqqs").orderBy("ts", "desc").limit(50).onSnapshot(async snap => {
-        if (snap.empty) { await seedBrandsIfEmpty(); return; }
+      ["seed_b1", "seed_b2", "seed_b3"].forEach(id => {
+        db.collection("taqqs").doc(id).delete().catch(() => {});
+      });
+
+      db.collection("taqqs").orderBy("ts", "desc").limit(50).onSnapshot(snap => {
+        if (initialFeedLoaded && notifEnabled) {
+          snap.docChanges().forEach(change => {
+            const d = change.doc.data();
+            if (change.type === "added" && (!user || d.author !== user.handle)) {
+              notifyUpdate(`🔔 Novo Taqq de ${d.author}`, d.text || "Nova publicação no feed!");
+            } else if (change.type === "modified" && user && d.author === user.handle) {
+              notifyUpdate("⚡ Atualização no seu Taqq!", `Seu post agora está com ${d.likes || 0} Taqq(s).`);
+            }
+          });
+        }
         posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        initialFeedLoaded = true;
         render();
       });
     }
@@ -806,7 +1003,7 @@
       if (boost && user.boosters[boost] > 0) user.boosters[boost] -= 1;
       if ((Date.now() - (user.lastPost || 0)) >= 86400000) user.lastPost = Date.now();
       else if (user.extra > 0) user.extra -= 1;
-      saveStore("taqq_live_user", user);
+      saveUser();
       closeCompose();
       await db.collection("taqqs").add({
         author: user.handle, ad: false, text: text.slice(0, 280),
@@ -822,7 +1019,7 @@
     const SURVEY_Q = [
       "1. Clareza da proposta de 1 postagem por dia (tacada única)",
       "2. Atratividade do limite de 280 caracteres",
-      "3. Facilidade para criar o @apelido e começar a usar",
+      "3. Facilidade para criar o @apelido com senha e começar a usar",
       "4. Velocidade de carregamento do aplicativo",
       "5. Qualidade visual e sensação de exclusividade das cores",
       "6. Identidade da logo minimalista (T e Q dourado/branco)",
@@ -921,8 +1118,7 @@
     let ttt = Array(9).fill(""), tttEnd = false, tttMode = "bot", tttTurn = "X", tttRole = "X", tttRoom = null, tttUnsub = null, tttRewarded = false;
 
     function setTTTMode(m) {
-      tttMode = m;
-      tttRole = "X";
+      tttMode = m; tttRole = "X";
       if (tttUnsub) { tttUnsub(); tttUnsub = null; }
       tttRoom = null;
       document.getElementById("tttRoomInfo").textContent = "";
@@ -935,9 +1131,7 @@
     function initTTT() {
       ttt = Array(9).fill(""); tttEnd = false; tttTurn = "X"; tttRewarded = false;
       drawTTT();
-      if (tttMode === "mp" && tttRoom && db) {
-        db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: "X" });
-      }
+      if (tttMode === "mp" && tttRoom && db) db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: "X" });
     }
 
     function drawTTT() {
@@ -994,7 +1188,7 @@
       if (r === tttRole && !tttRewarded && user) {
         tttRewarded = true;
         user.boosters.bronze += 1;
-        saveStore("taqq_live_user", user);
+        saveUser();
         render();
         toast("🥉 Vitória! +1 Impulsionador Bronze!");
       }
@@ -1039,8 +1233,7 @@
     let mTotal = 12, mMode = "bot", mCards = [], mOpen = [], mDone = 0, mLock = false, mTurn = 1, mRole = 1, mScores = { 1: 0, 2: 0 }, mRoom = null, mUnsub = null, mRewarded = false;
 
     function setMemMode(m) {
-      mMode = m;
-      mRole = 1;
+      mMode = m; mRole = 1;
       if (mUnsub) { mUnsub(); mUnsub = null; }
       mRoom = null;
       document.getElementById("memRoomInfo").textContent = "";
@@ -1062,12 +1255,7 @@
     function syncMemRoom() {
       if (!mRoom || !db) return;
       db.collection("rooms_mem").doc(mRoom).set({
-        total: mTotal,
-        cards: mCards,
-        open: mOpen,
-        done: mDone,
-        turn: mTurn,
-        scores: mScores
+        total: mTotal, cards: mCards, open: mOpen, done: mDone, turn: mTurn, scores: mScores
       });
     }
 
@@ -1099,7 +1287,7 @@
       const rw = { 12: [2, null], 24: [4, "prata"], 48: [8, "ouro"], 96: [16, "diamante"] }[mTotal];
       user.taqqs += rw[0];
       if (rw[1]) user.boosters[rw[1]] += 1;
-      saveStore("taqq_live_user", user);
+      saveUser();
       render();
       toast(`🎉 Concluído! +${rw[0]} Taqqs!`);
     }
@@ -1112,7 +1300,6 @@
         if (mOpen.length >= 2) return;
       }
 
-      // Vira a carta e já sincroniza na hora (mesmo a primeira carta!)
       mCards[i].o = true;
       mOpen.push(i);
       drawMem();
@@ -1124,20 +1311,16 @@
         const a = mCards[idxA], b = mCards[idxB];
         if (a.e === b.e) {
           setTimeout(() => {
-            a.d = b.d = true;
-            mDone++;
+            a.d = b.d = true; mDone++;
             mScores[mTurn] = (mScores[mTurn] || 0) + 1;
-            mOpen = [];
-            mLock = false;
+            mOpen = []; mLock = false;
             drawMem();
             if (mMode === "mp") syncMemRoom();
             if (mDone === mTotal / 2) rewardMem();
           }, 300);
         } else {
           setTimeout(() => {
-            a.o = b.o = false;
-            mOpen = [];
-            mLock = false;
+            a.o = b.o = false; mOpen = []; mLock = false;
             if (mMode === "mp") mTurn = mTurn === 1 ? 2 : 1;
             drawMem();
             if (mMode === "mp") syncMemRoom();
@@ -1168,12 +1351,8 @@
       mUnsub = db.collection("rooms_mem").doc(code).onSnapshot(doc => {
         if (doc.exists) {
           const d = doc.data();
-          mTotal = d.total || 12;
-          mCards = d.cards || [];
-          mOpen = d.open || [];
-          mDone = d.done || 0;
-          mTurn = d.turn || 1;
-          mScores = d.scores || { 1: 0, 2: 0 };
+          mTotal = d.total || 12; mCards = d.cards || []; mOpen = d.open || [];
+          mDone = d.done || 0; mTurn = d.turn || 1; mScores = d.scores || { 1: 0, 2: 0 };
           mLock = mOpen.length >= 2;
           if (mDone < mTotal / 2) mRewarded = false;
           else if (mDone === mTotal / 2 && mScores[mRole] >= mScores[mRole === 1 ? 2 : 1]) rewardMem();
@@ -1182,9 +1361,31 @@
       });
     }
 
+    // =========================================================================
+    // DICAS DIÁRIAS DE ENGAJAMENTO
+    // =========================================================================
+    const TIPS = [
+      "Vá direto ao ponto: em 280 caracteres, clareza e objetividade prendem a atenção.",
+      "Faça uma pergunta ou dê uma opinião sincera — isso gera mais Taqqs e reposts.",
+      "Histórias reais, bastidores do seu dia e humor leve conectam muito mais.",
+      "Aproveite assuntos quentes de hoje: bom timing aumenta a chance de entrar no Top 10.",
+      "Releia antes de lançar: você só tem 1 tacada a cada 24h — faça valer!",
+      "Use 1 ou 2 emojis para dar ritmo visual sem poluir o texto."
+    ];
+    let tipIdx = Math.floor(Math.random() * TIPS.length);
+    function nextTip() {
+      tipIdx = (tipIdx + 1) % TIPS.length;
+      document.getElementById("dailyTipText").textContent = TIPS[tipIdx];
+    }
+    document.getElementById("dailyTipText").textContent = TIPS[tipIdx];
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
     const savedTheme = loadStore("taqq_theme", "dark");
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.getElementById("btnTheme").textContent = savedTheme === "dark" ? "☀️" : "🌙";
+    document.getElementById("toggleNotif").checked = notifEnabled;
     if (!user) document.getElementById("modalLogin").classList.add("open");
     connectFeed();
     initTTT();
