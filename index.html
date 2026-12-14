@@ -9,88 +9,84 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg-main: #0B0D14;
-      --bg-card: #131724;
-      --bg-elevated: #1B2133;
-      --bg-glass: rgba(11, 13, 20, 0.92);
-      --text-primary: #F5F2EB;
-      --text-secondary: #9AA3B8;
-      --border-subtle: rgba(212, 175, 55, 0.18);
-      --gold-1: #F3D078;
-      --gold-2: #D4AF37;
+      --bg: #0B0D14;
+      --card: #131724;
+      --elev: #1B2133;
+      --glass: rgba(11, 13, 20, 0.94);
+      --text: #F5F2EB;
+      --muted: #9AA3B8;
+      --border: rgba(212, 175, 55, 0.2);
+      --gold1: #F3D078;
+      --gold2: #D4AF37;
       --gold-grad: linear-gradient(135deg, #F3D078 0%, #D4AF37 55%, #996515 100%);
-      --royal-grad: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #131724 100%);
-      --accent-explore: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
-      --success: #10B981;
+      --test-grad: linear-gradient(135deg, #1E1B4B 0%, #312E81 60%, #131724 100%);
+      --explore-grad: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
+      --ok: #10B981;
     }
     [data-theme="light"] {
-      --bg-main: #F7F5F0;
-      --bg-card: #FFFFFF;
-      --bg-elevated: #EFECE4;
-      --bg-glass: rgba(247, 245, 240, 0.94);
-      --text-primary: #141824;
-      --text-secondary: #5C6478;
-      --border-subtle: rgba(153, 101, 21, 0.2);
-      --royal-grad: linear-gradient(135deg, #EDE9FE 0%, #FEF3C7 100%);
+      --bg: #F7F5F0;
+      --card: #FFFFFF;
+      --elev: #EFECE4;
+      --glass: rgba(247, 245, 240, 0.95);
+      --text: #141824;
+      --muted: #5C6478;
+      --border: rgba(153, 101, 21, 0.22);
+      --test-grad: linear-gradient(135deg, #EDE9FE 0%, #FEF3C7 100%);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-main);
-      color: var(--text-primary);
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
     }
-    .app-shell {
+    .app {
       width: 100%;
       max-width: 480px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 90px;
-      border-left: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
+      padding-bottom: 88px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
     }
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: var(--bg-glass);
-      border-bottom: 1px solid var(--border-subtle);
+      background: var(--glass);
+      border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-name {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--gold-2);
-    }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-stat {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+    .brand-title { font-size: 1.35rem; font-weight: 800; color: var(--gold2); letter-spacing: -0.5px; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; }
+    .stat-pill {
+      background: var(--elev);
+      border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 0.8rem;
       font-weight: 700;
-      color: var(--gold-2);
+      color: var(--gold2);
     }
     .icon-btn {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
+      background: var(--elev);
+      border: 1px solid var(--border);
+      color: var(--text);
       width: 34px;
       height: 34px;
       border-radius: 50%;
       cursor: pointer;
     }
-    .local-test-bar {
-      background: var(--royal-grad);
-      border-bottom: 1px solid var(--border-subtle);
+    .test-bar {
+      background: var(--test-grad);
+      border-bottom: 1px solid var(--border);
       padding: 8px 12px;
       display: flex;
       flex-wrap: wrap;
@@ -99,11 +95,11 @@
       gap: 6px;
       font-size: 0.74rem;
     }
-    .test-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-mini {
-      background: rgba(255,255,255,0.12);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
+    .test-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-xs {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 4px 8px;
       font-size: 0.72rem;
@@ -111,11 +107,11 @@
       cursor: pointer;
     }
     main { flex: 1; padding: 14px; }
-    .view { display: none; }
-    .view.active { display: block; }
-    .status-banner {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .banner {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
       margin-bottom: 14px;
@@ -124,13 +120,640 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .status-text small { display: block; color: var(--text-secondary); font-size: 0.76rem; }
-    .status-text strong { font-size: 0.9rem; color: var(--gold-2); }
-    .taqq-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+    .banner strong { display: block; font-size: 0.9rem; color: var(--gold2); }
+    .banner small { color: var(--muted); font-size: 0.76rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
     }
-    .boost-bronze { border:
+    .b-bronze { border: 2px solid #CD7F32; }
+    .b-prata { border: 2px solid #CBD5E1; }
+    .b-ouro { border: 2px solid #D4AF37; box-shadow: 0 0 14px rgba(212, 175, 55, 0.22); }
+    .b-diamante { border: 2px solid #C084FC; box-shadow: 0 0 16px rgba(192, 132, 252, 0.28); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .author { display: flex; align-items: center; gap: 8px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      color: #0B0D14;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+    .handle { font-weight: 700; font-size: 0.9rem; }
+    .rank { font-weight: 900; color: var(--gold2); min-width: 24px; }
+    .tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .tag-ad { background: rgba(212, 175, 55, 0.18); color: var(--gold2); border: 1px solid var(--gold2); }
+    .tag-boost { background: rgba(192, 132, 252, 0.18); color: #C084FC; }
+    .repost-note { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+    .card-text { font-size: 0.95rem; line-height: 1.48; margin-bottom: 12px; word-wrap: break-word; }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .act-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .act-btn.liked { color: var(--gold2); border-color: var(--gold2); }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--elev);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold-grad); color: #0B0D14; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+    .btn-gold {
+      background: var(--gold-grad);
+      color: #0B0D14;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 800;
+      width: 100%;
+      cursor: pointer;
+    }
+    .btn-out {
+      background: var(--elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-out.active { border-color: var(--gold2); color: var(--gold2); }
+    .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 12px auto; }
+    .ttt-cell {
+      aspect-ratio: 1;
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--gold2);
+      cursor: pointer;
+    }
+    .mem-wrap { max-height: 380px; overflow-y: auto; padding: 4px; border-radius: 12px; background: var(--elev); }
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mem-grid.dense { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .mem-card {
+      aspect-ratio: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+    .mem-card.open { border-color: var(--gold2); background: rgba(212, 175, 55, 0.18); }
+    .mem-card.done { border-color: var(--ok); opacity: 0.75; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
+    .inv-box { background: var(--elev); border-radius: 10px; padding: 10px; text-align: center; font-size: 0.8rem; }
+    .inv-box strong { display: block; font-size: 1.1rem; color: var(--gold2); }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 70px;
+      background: var(--glass);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 78px 1fr 1fr;
+      align-items: center;
+      z-index: 40;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold2); }
+    .ball-wrap { display: flex; justify-content: center; position: relative; top: -16px; }
+    .ball {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      background: var(--gold-grad);
+      color: #0B0D14;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ball.explore { background: var(--explore-grad); color: #FFFFFF; }
+    .ball small { font-size: 0.54rem; text-transform: uppercase; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--elev);
+      color: var(--text);
+      border: 1px solid var(--gold2);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F3D078"/>
+              <stop offset="52%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#996515"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#gBg)"/>
+          <path d="M12 22C21 12.5 39 11.5 52 18" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M29 15.5C26 27 21 38 18 46.5C22 46.5 27.5 41.5 31.5 36.5C34.5 30 41.5 26 47 29.5C52 32.8 51.5 41.5 45.5 45.5C39.5 49.5 31 45.5 31.5 36.5" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M42.5 41C46.5 44.5 49.5 48.5 53.5 51.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+          <circle cx="52" cy="18" r="2.2" fill="#FFFFFF"/>
+        </svg>
+        <span class="brand-title">Taqq</span>
+      </div>
+      <div class="hdr-right">
+        <div class="stat-pill">⚡ <span id="hdrTaqqs">5</span></div>
+        <button class="icon-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
+      </div>
+    </header>
+
+    <div class="test-bar">
+      <strong style="color:var(--gold1);">🧪 MODO TESTE</strong>
+      <div class="test-actions">
+        <button class="btn-xs" onclick="simular24h()">⏱️ Simular 24h</button>
+        <button class="btn-xs" onclick="openCompose(true)">📢 Postar Empresa</button>
+        <button class="btn-xs" onclick="resetAll()">🔄 Resetar</button>
+      </div>
+    </div>
+
+    <main>
+      <section id="scr-feed" class="screen active">
+        <div class="banner">
+          <div>
+            <strong id="bnTitle">Sua tacada diária está livre!</strong>
+            <small id="bnSub">Toque na bola central para publicar em até 280 caracteres.</small>
+          </div>
+          <span id="bnTag" class="tag tag-ad">LIBERADA</span>
+        </div>
+        <div id="feedList"></div>
+      </section>
+
+      <section id="scr-top" class="screen">
+        <div class="tabs">
+          <button class="tab-btn active" id="tUsers" onclick="setTopTab('users')">🏆 Top 10 Usuários</button>
+          <button class="tab-btn" id="tBrands" onclick="setTopTab('brands')">💼 Top 10 Empresas</button>
+        </div>
+        <div id="topList"></div>
+      </section>
+
+      <section id="scr-games" class="screen">
+        <div class="tabs">
+          <button class="tab-btn active" id="gTTT" onclick="setGameTab('ttt')">⭕ Jogo da Velha</button>
+          <button class="tab-btn" id="gMem" onclick="setGameTab('mem')">🧠 Memória</button>
+        </div>
+
+        <div id="boxTTT" class="panel">
+          <h3 style="font-size:0.95rem; margin-bottom:6px;">Jogo da Velha (Vale 1 Impulsionador Bronze)</h3>
+          <p id="tttMsg" style="text-align:center; font-weight:700; font-size:0.86rem; color:var(--gold2);">Sua vez (X)</p>
+          <div id="tttGrid" class="ttt-grid"></div>
+          <button class="btn-out" style="width:100%;" onclick="initTTT()">Reiniciar Partida</button>
+        </div>
+
+        <div id="boxMem" class="panel" style="display:none;">
+          <h3 style="font-size:0.95rem; margin-bottom:6px;">Memória (Progressão Geométrica)</h3>
+          <div class="row">
+            <button class="btn-out active" onclick="initMem(12, this)">N1: 12</button>
+            <button class="btn-out" onclick="initMem(24, this)">N2: 24</button>
+            <button class="btn-out" onclick="initMem(48, this)">N3: 48</button>
+            <button class="btn-out" onclick="initMem(96, this)">N4: 96</button>
+          </div>
+          <p id="memMsg" style="text-align:center; font-weight:700; font-size:0.82rem; margin-bottom:8px; color:var(--gold2);">Pares: 0 / 6</p>
+          <div class="mem-wrap"><div id="memGrid" class="mem-grid"></div></div>
+        </div>
+      </section>
+
+      <section id="scr-profile" class="screen">
+        <div class="panel">
+          <div class="author" style="margin-bottom:12px;">
+            <div class="avatar" id="pAvatar">V</div>
+            <div>
+              <div id="pHandle" style="font-weight:800;">@visitante</div>
+              <small style="color:var(--muted);">Acesso rápido por apelido</small>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:12px;">
+            <input type="text" id="inHandle" maxlength="20" placeholder="Trocar @apelido..." />
+            <button class="btn-out" onclick="saveHandle()">Salvar</button>
+          </div>
+          <div class="inv-grid">
+            <div class="inv-box"><strong id="cBronze">1</strong>🥉 Bronze</div>
+            <div class="inv-box"><strong id="cPrata">0</strong>🥈 Prata</div>
+            <div class="inv-box"><strong id="cOuro">0</strong>🥇 Ouro</div>
+            <div class="inv-box"><strong id="cDiam">0</strong>💎 Diamante</div>
+          </div>
+        </div>
+        <div id="myPosts"></div>
+      </section>
+    </main>
+
+    <nav class="nav">
+      <button class="nav-btn active" id="n-feed" onclick="go('feed')"><span>🏠</span><span>Feed</span></button>
+      <button class="nav-btn" id="n-top" onclick="go('top')"><span>🏆</span><span>Top 10</span></button>
+      <div class="ball-wrap">
+        <button id="ballBtn" class="ball" onclick="clickBall()">
+          <span id="ballIco">⛳</span>
+          <small id="ballTxt">Taqq</small>
+        </button>
+      </div>
+      <button class="nav-btn" id="n-games" onclick="go('games')"><span>🎮</span><span>Jogos</span></button>
+      <button class="nav-btn" id="n-profile" onclick="go('profile')"><span>👤</span><span>Perfil</span></button>
+    </nav>
+  </div>
+
+  <div id="modalPost" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="mTitle">⛳ Sua Tacada do Dia</strong>
+        <button class="icon-btn" onclick="closeCompose()">✕</button>
+      </div>
+      <div id="compWrap" style="display:none; margin-bottom:8px;">
+        <input type="text" id="inComp" maxlength="30" placeholder="Nome da Empresa" />
+      </div>
+      <textarea id="inText" rows="4" maxlength="280" placeholder="Sua tacada de hoje (máx. 280 caracteres)..." oninput="document.getElementById('cnt').textContent=this.value.length"></textarea>
+      <div style="text-align:right; font-size:0.76rem; color:var(--muted); margin:6px 0 10px;"><span id="cnt">0</span> / 280</div>
+      <div id="boostWrap" style="margin-bottom:12px;">
+        <select id="selBoost"><option value="">Sem impulsionador</option></select>
+      </div>
+      <button class="btn-gold" onclick="publishPost()">Lançar Tacada</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function loadStore(k, def) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }
+      catch (e) { return def; }
+    }
+    function saveStore(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    const INIT_USER = { handle: "@visitante", taqqs: 5, lastPost: 0, extra: 0, boosters: { bronze: 1, prata: 0, ouro: 0, diamante: 0 } };
+    const INIT_POSTS = [
+      { id: "b1", author: "@AurumCafe", ad: true, text: "Você só tem 1 tacada por dia no Taqq. Não desperdice a sua antes do primeiro espresso. ☕✨", likes: 42, by: [], boost: "ouro", ts: Date.now() - 7200000 },
+      { id: "b2", author: "@VeloceEV", ad: true, text: "Silêncio absoluto na estrada. Barulho só nos seus Taqqs. Nova linha 100% elétrica Veloce. ⚡🚗", likes: 35, by: [], boost: "diamante", ts: Date.now() - 10800000 },
+      { id: "b3", author: "@ChronosRelogios", ad: true, text: "24 horas parecem muito até você esperar pela sua próxima tacada. Chronos: faça cada segundo valer. ⌚", likes: 28, by: [], boost: "prata", ts: Date.now() - 14400000 },
+      { id: "u1", author: "@clara_m", ad: false, text: "Ter apenas uma postagem por dia faz a gente escrever algo que realmente importa!", likes: 18, by: [], boost: "prata", ts: Date.now() - 3600000 },
+      { id: "u2", author: "@marcos_dev", ad: false, text: "Ganhei no nível 48 cartas da Memória e subi meu Taqq com borda Ouro!", likes: 12, by: [], boost: "ouro", ts: Date.now() - 9000000 }
+    ];
+
+    let user = loadStore("taqq_u_v3", JSON.parse(JSON.stringify(INIT_USER)));
+    let posts = loadStore("taqq_p_v3", JSON.parse(JSON.stringify(INIT_POSTS)));
+    let topTab = "users";
+    let asCompany = false;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      document.getElementById("btnTheme").textContent = next === "dark" ? "☀️" : "🌙";
+    }
+
+    function canPost() {
+      return (Date.now() - (user.lastPost || 0)) >= 86400000 || user.extra > 0;
+    }
+
+    function persist() {
+      saveStore("taqq_u_v3", user);
+      saveStore("taqq_p_v3", posts);
+      render();
+    }
+
+    function cardHTML(p, rank) {
+      const liked = (p.by || []).includes(user.handle);
+      const bClass = p.boost ? "b-" + p.boost : "";
+      return `
+        <article class="card ${bClass}">
+          ${p.repost ? `<span class="repost-note">🔁 Repostado de ${p.repost}</span>` : ""}
+          <div class="card-top">
+            <div class="author">
+              ${rank !== undefined ? `<span class="rank">#${rank + 1}</span>` : ""}
+              <div class="avatar">${p.author.slice(1, 2).toUpperCase()}</div>
+              <div class="handle">${p.author}</div>
+            </div>
+            <div>
+              ${p.ad ? `<span class="tag tag-ad">Patrocinado</span>` : ""}
+              ${p.boost ? `<span class="tag tag-boost">${p.boost}</span>` : ""}
+            </div>
+          </div>
+          <div class="card-text">${p.text.replace(/</g, "&lt;")}</div>
+          <div class="card-foot">
+            <button class="act-btn ${liked ? "liked" : ""}" onclick="likePost('${p.id}')">⛳ Taqq (${p.likes})</button>
+            <button class="act-btn" onclick="repost('${p.id}')">🔁 Repostar</button>
+          </div>
+        </article>`;
+    }
+
+    function render() {
+      document.getElementById("hdrTaqqs").textContent = user.taqqs;
+      document.getElementById("pHandle").textContent = user.handle;
+      document.getElementById("pAvatar").textContent = user.handle.slice(1, 2).toUpperCase();
+      document.getElementById("cBronze").textContent = user.boosters.bronze;
+      document.getElementById("cPrata").textContent = user.boosters.prata;
+      document.getElementById("cOuro").textContent = user.boosters.ouro;
+      document.getElementById("cDiam").textContent = user.boosters.diamante;
+
+      const ball = document.getElementById("ballBtn");
+      if (canPost()) {
+        ball.classList.remove("explore");
+        document.getElementById("ballIco").textContent = "⛳";
+        document.getElementById("ballTxt").textContent = "Taqq";
+        document.getElementById("bnTitle").textContent = "Sua tacada diária está livre!";
+        document.getElementById("bnSub").textContent = "Toque na bola central para publicar em até 280 caracteres.";
+        document.getElementById("bnTag").textContent = "LIBERADA";
+      } else {
+        ball.classList.add("explore");
+        document.getElementById("ballIco").textContent = "🧭";
+        document.getElementById("ballTxt").textContent = "Explorar";
+        document.getElementById("bnTitle").textContent = "Tacada enviada! Modo Explorar ativo.";
+        document.getElementById("bnSub").textContent = "Use 'Simular 24h' no topo para liberar nova tacada.";
+        document.getElementById("bnTag").textContent = "24H";
+      }
+
+      const w = b => ({ diamante: 4, ouro: 3, prata: 2, bronze: 1 }[b] || 0);
+      const feed = [...posts].sort((a, b) => (w(b.boost) - w(a.boost)) || (b.ts - a.ts));
+      document.getElementById("feedList").innerHTML = feed.map(p => cardHTML(p)).join("");
+
+      const top = posts.filter(p => topTab === "brands" ? p.ad : (!p.ad && !p.repost)).sort((a, b) => b.likes - a.likes).slice(0, 10);
+      document.getElementById("topList").innerHTML = top.map((p, i) => cardHTML(p, i)).join("");
+
+      document.getElementById("myPosts").innerHTML = posts.filter(p => p.author === user.handle).map(p => cardHTML(p)).join("");
+    }
+
+    function likePost(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      p.by = p.by || [];
+      const i = p.by.indexOf(user.handle);
+      if (i >= 0) { p.by.splice(i, 1); p.likes = Math.max(0, p.likes - 1); }
+      else { p.by.push(user.handle); p.likes += 1; }
+      persist();
+    }
+
+    function repost(id) {
+      const o = posts.find(x => x.id === id);
+      if (!o) return;
+      posts.unshift({ id: "r" + Date.now(), author: user.handle, repost: o.author, ad: false, text: o.text, likes: 0, by: [], boost: "", ts: Date.now() });
+      persist();
+      toast("🔁 Repostado no seu feed!");
+    }
+
+    function clickBall() {
+      if (canPost()) openCompose(false);
+      else { go("feed"); window.scrollTo({ top: 0, behavior: "smooth" }); toast("🧭 Explorando outros Taqqs!"); }
+    }
+
+    function openCompose(company) {
+      asCompany = company;
+      document.getElementById("mTitle").textContent = company ? "📢 Novo Taqq Patrocinado" : "⛳ Sua Tacada do Dia";
+      document.getElementById("compWrap").style.display = company ? "block" : "none";
+      document.getElementById("boostWrap").style.display = company ? "none" : "block";
+      document.getElementById("inText").value = "";
+      document.getElementById("cnt").textContent = "0";
+      const sel = document.getElementById("selBoost");
+      sel.innerHTML = `<option value="">Sem impulsionador</option>`;
+      ["bronze", "prata", "ouro", "diamante"].forEach(t => {
+        if (user.boosters[t] > 0) sel.innerHTML += `<option value="${t}">Impulsionador ${t.toUpperCase()} (${user.boosters[t]})</option>`;
+      });
+      document.getElementById("modalPost").classList.add("open");
+    }
+
+    function closeCompose() { document.getElementById("modalPost").classList.remove("open"); }
+
+    function publishPost() {
+      const text = document.getElementById("inText").value.trim();
+      if (!text) return toast("Escreva algo primeiro!");
+      let author = user.handle, boost = "";
+      if (asCompany) {
+        const c = document.getElementById("inComp").value.trim().replace(/\s+/g, "");
+        if (!c) return toast("Digite o nome da empresa!");
+        author = "@" + c; boost = "ouro";
+      } else {
+        boost = document.getElementById("selBoost").value;
+        if (boost && user.boosters[boost] > 0) user.boosters[boost] -= 1;
+        user.lastPost = Date.now();
+      }
+      posts.unshift({ id: "p" + Date.now(), author, ad: asCompany, text: text.slice(0, 280), likes: 0, by: [], boost, ts: Date.now() });
+      closeCompose();
+      persist();
+      toast("⛳ Tacada lançada!");
+    }
+
+    function saveHandle() {
+      const v = document.getElementById("inHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
+      if (!v) return;
+      user.handle = "@" + v;
+      document.getElementById("inHandle").value = "";
+      persist();
+      toast("Apelido atualizado!");
+    }
+
+    function simular24h() { user.lastPost = 0; persist(); toast("⏱️ 24h simuladas!"); }
+    function resetAll() {
+      user = JSON.parse(JSON.stringify(INIT_USER));
+      posts = JSON.parse(JSON.stringify(INIT_POSTS));
+      persist();
+      toast("🔄 Dados resetados!");
+    }
+
+    function go(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("scr-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("n-" + name).classList.add("active");
+    }
+
+    function setTopTab(t) {
+      topTab = t;
+      document.getElementById("tUsers").classList.toggle("active", t === "users");
+      document.getElementById("tBrands").classList.toggle("active", t === "brands");
+      render();
+    }
+
+    function setGameTab(t) {
+      document.getElementById("gTTT").classList.toggle("active", t === "ttt");
+      document.getElementById("gMem").classList.toggle("active", t === "mem");
+      document.getElementById("boxTTT").style.display = t === "ttt" ? "block" : "none";
+      document.getElementById("boxMem").style.display = t === "mem" ? "block" : "none";
+    }
+
+    // Jogo da Velha
+    let ttt = Array(9).fill(""), tttEnd = false;
+    function initTTT() { ttt = Array(9).fill(""); tttEnd = false; document.getElementById("tttMsg").textContent = "Sua vez (X)"; drawTTT(); }
+    function drawTTT() { document.getElementById("tttGrid").innerHTML = ttt.map((v, i) => `<button class="ttt-cell" onclick="playTTT(${i})">${v}</button>`).join(""); }
+    function checkTTT(b) {
+      const L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      for (const [a,c,d] of L) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+      return b.includes("") ? null : "E";
+    }
+    function playTTT(i) {
+      if (tttEnd || ttt[i]) return;
+      ttt[i] = "X"; drawTTT();
+      let r = checkTTT(ttt);
+      if (r) return endTTT(r);
+      setTimeout(() => {
+        const free = ttt.map((v, idx) => v === "" ? idx : null).filter(v => v !== null);
+        if (free.length) ttt[free[Math.floor(Math.random() * free.length)]] = "O";
+        drawTTT();
+        const r2 = checkTTT(ttt);
+        if (r2) endTTT(r2);
+      }, 240);
+    }
+    function endTTT(r) {
+      tttEnd = true;
+      if (r === "X") { user.boosters.bronze += 1; persist(); document.getElementById("tttMsg").textContent = "🎉 Vitória! +1 Bronze"; toast("🥉 +1 Impulsionador Bronze!"); }
+      else document.getElementById("tttMsg").textContent = r === "E" ? "🤝 Empate!" : "🤖 Bot venceu!";
+    }
+
+    // Jogo da Memória (12, 24, 48, 96)
+    const EMJ = ["⛳","🏆","💎","🔥","⚡","👑","🦁","🦅","🚀","🎯","🎲","🎸","☕","🍕","🥑","🌵","🌙","☀️","⭐","🌈","🦋","🐬","🦊","🦉","🧭","⌚","📚","🎨","🎭","🎻","🏀","⚽","🎾","🏄","🚲","🛸","🍀","🌺","🍉","🍓","🍩","🧊","🔮","🧿","🗝️","🛡️","⚔️","🪙"];
+    let mTotal = 12, mCards = [], mOpen = [], mDone = 0, mLock = false;
+    function initMem(n, btn) {
+      mTotal = n; mOpen = []; mDone = 0; mLock = false;
+      if (btn) { btn.parentElement.querySelectorAll(".btn-out").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
+      const base = EMJ.slice(0, n / 2);
+      mCards = [...base, ...base].sort(() => Math.random() - 0.5).map((e, i) => ({ i, e, o: false, d: false }));
+      drawMem();
+    }
+    function drawMem() {
+      const g = document.getElementById("memGrid");
+      g.className = mTotal >= 48 ? "mem-grid dense" : "mem-grid";
+      g.innerHTML = mCards.map(c => `<div class="mem-card ${c.o?"open":""} ${c.d?"done":""}" onclick="flip(${c.i})">${c.o||c.d?c.e:"✦"}</div>`).join("");
+      document.getElementById("memMsg").textContent = `Pares: ${mDone} / ${mTotal / 2}`;
+    }
+    function flip(i) {
+      if (mLock || mCards[i].o || mCards[i].d) return;
+      mCards[i].o = true; mOpen.push(mCards[i]); drawMem();
+      if (mOpen.length === 2) {
+        mLock = true;
+        const [a, b] = mOpen;
+        if (a.e === b.e) {
+          a.d = b.d = true; mDone++; mOpen = []; mLock = false; drawMem();
+          if (mDone === mTotal / 2) {
+            const rw = { 12: [2, null], 24: [4, "prata"], 48: [8, "ouro"], 96: [16, "diamante"] }[mTotal];
+            user.taqqs += rw[0]; if (rw[1]) user.boosters[rw[1]] += 1;
+            persist(); toast(`🎉 Concluído! +${rw[0]} Taqqs!`);
+          }
+        } else {
+          setTimeout(() => { a.o = b.o = false; mOpen = []; mLock = false; drawMem(); }, 550);
+        }
+      }
+    }
+
+    render();
+    initTTT();
+    initMem(12);
+  </script>
+</body>
+</html>
