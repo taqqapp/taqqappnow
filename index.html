@@ -32,6 +32,11 @@
       --explore-grad: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
       --ok: #10B981;
       --bad: #EF4444;
+      --chat-bg: #090C12;
+      --bubble-mine: #2B2412;
+      --bubble-mine-border: rgba(212, 175, 55, 0.45);
+      --bubble-other: #182032;
+      --bubble-other-border: rgba(56, 189, 248, 0.28);
     }
     [data-theme="light"] {
       --bg: #F7F5F0;
@@ -41,6 +46,11 @@
       --text: #141824;
       --muted: #5C6478;
       --border: rgba(153, 101, 21, 0.22);
+      --chat-bg: #ECE7DC;
+      --bubble-mine: #FEF3C7;
+      --bubble-mine-border: rgba(212, 175, 55, 0.55);
+      --bubble-other: #FFFFFF;
+      --bubble-other-border: rgba(59, 130, 246, 0.25);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -96,6 +106,7 @@
       display: grid;
       place-items: center;
       font-size: 0.95rem;
+      flex-shrink: 0;
     }
     main { flex: 1; padding: 14px; }
     .screen { display: none; }
@@ -136,16 +147,34 @@
       padding: 14px;
       margin-bottom: 12px;
     }
+    .card.featured-taqq {
+      border: 2px solid var(--gold2);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.12) 0%, var(--card) 60%);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.14);
+    }
+    .featured-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--gold-grad);
+      color: #0B0D14;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
     .b-bronze { border: 2px solid #CD7F32; }
     .b-prata { border: 2px solid #CBD5E1; }
     .b-ouro { border: 2px solid #D4AF37; box-shadow: 0 0 14px rgba(212, 175, 55, 0.22); }
     .b-diamante { border: 2px solid #C084FC; box-shadow: 0 0 16px rgba(192, 132, 252, 0.28); }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px; }
     .card-top-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-    .author { display: flex; align-items: center; gap: 8px; }
+    .author { display: flex; align-items: center; gap: 10px; }
     .avatar {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--gold-grad);
       color: #0B0D14;
@@ -154,14 +183,21 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
-    .avatar-editable {
-      width: 44px;
-      height: 44px;
-      font-size: 1.35rem;
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-profile-lg {
+      width: 72px;
+      height: 72px;
+      font-size: 2rem;
       cursor: pointer;
-      position: relative;
-      border: 2px solid var(--gold1);
+      border: 2.5px solid var(--gold2);
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25);
     }
     .avatar-grid {
       display: grid;
@@ -267,6 +303,14 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
+    }
+    .profile-drawer-body {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .profile-drawer-body.collapsed {
+      display: none;
     }
     .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
     .room-row { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -432,35 +476,199 @@
     .badge-dot.show { display: flex; }
     .ball-badge { top: -2px; right: -2px; }
 
-    .grp-theme-box {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, var(--elev) 100%);
-      border: 1px solid var(--gold2);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin: 10px 0;
-      font-size: 0.84rem;
+    /* =========================================================================
+       PÁGINA INTEIRA DE CONVERSA DO GRUPO (ESTILO WHATSAPP)
+       ========================================================================= */
+    .chat-fullscreen {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      background: var(--chat-bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      z-index: 95;
+      display: none;
+      flex-direction: column;
     }
-    .chat-list {
-      max-height: 40vh;
+    .chat-fullscreen.open {
+      display: flex;
+    }
+    .chat-topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chat-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .chat-grp-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      color: #0B0D14;
+      font-weight: 900;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .chat-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .chat-title-wrap strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--gold2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-title-wrap small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-close-chat {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--bad);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-subbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      flex-shrink: 0;
+    }
+    .grp-theme-compact {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, var(--elev) 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chat-stream {
+      flex: 1;
       overflow-y: auto;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 6px 2px;
-      margin-bottom: 10px;
+      gap: 9px;
     }
-    .chat-msg {
+    .chat-notice-pill {
+      align-self: center;
       background: var(--elev);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
+      color: var(--muted);
+      font-size: 0.68rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-align: center;
+      margin-bottom: 4px;
     }
-    .chat-msg.mine { border-color: var(--gold2); }
-    .chat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.72rem; color: var(--muted); }
-    .chat-head strong { color: var(--gold2); font-size: 0.78rem; }
-    .chat-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
-    .chat-input-row { display: flex; gap: 6px; }
+    .chat-bubble-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      max-width: 86%;
+    }
+    .chat-bubble-row.mine {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .chat-bubble-row.other {
+      align-self: flex-start;
+    }
+    .chat-bubble {
+      border-radius: 16px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .chat-bubble-row.mine .chat-bubble {
+      background: var(--bubble-mine);
+      border: 1px solid var(--bubble-mine-border);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-bubble-row.other .chat-bubble {
+      background: var(--bubble-other);
+      border: 1px solid var(--bubble-other-border);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-sender {
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: block;
+    }
+    .chat-meta-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 5px;
+    }
+    .chat-ts {
+      font-size: 0.64rem;
+      color: var(--muted);
+    }
+    .chat-bottom-bar {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chat-bottom-bar input {
+      border-radius: 999px;
+      padding: 10px 14px;
+    }
+    .btn-send-wa {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gold-grad);
+      color: #0B0D14;
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     .setting-row {
       display: flex;
@@ -627,7 +835,7 @@
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
-      z-index: 200;
+      z-index: 220;
       display: none;
     }
     .toast.show { display: block; }
@@ -773,42 +981,48 @@
         </div>
 
         <div class="panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;">
-            <div class="author">
-              <div class="avatar avatar-editable" id="pAvatar" onclick="openAvatarModal()" title="Toque para trocar seu ícone">@</div>
-              <div>
-                <div id="pHandle" style="font-weight:800;">@visitante</div>
-                <small style="color:var(--muted);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div class="author" style="gap:12px; min-width:0; flex:1;">
+              <div class="avatar avatar-profile-lg" id="pAvatar" onclick="openAvatarModal()" title="Toque para subir foto ou trocar ícone">@</div>
+              <div style="min-width:0;">
+                <div id="pHandle" style="font-weight:900; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@visitante</div>
+                <small style="color:var(--muted); display:block; margin-top:2px;">
                   Seguindo: <strong id="pFollowingCount" style="color:var(--text);">0</strong> ·
                   Seguidores: <strong id="pFollowersCount" style="color:var(--gold2);">0</strong>
                 </small>
+                <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;">
+                  <button class="btn-mini" style="border-color:var(--gold2); color:var(--gold2);" onclick="openAvatarModal()">📷 Foto / Ícone</button>
+                  <button class="btn-mini" id="btnProfileDrawer" onclick="toggleProfileDrawer()">▲ Minimizar</button>
+                </div>
               </div>
             </div>
-            <button class="btn-mini" style="border-color:var(--gold2); color:var(--gold2);" onclick="openAvatarModal()">✏️ Ícone</button>
           </div>
 
-          <div class="setting-row">
-            <div>
-              <strong>🔔 Notificações e Som Discreto</strong>
-              <small>Receba avisos sonoros no app e Push no celular sobre novos Taqqs e grupos</small>
+          <div id="profileDrawerBody" class="profile-drawer-body">
+            <div class="setting-row">
+              <div>
+                <strong>🔔 Notificações e Som Discreto</strong>
+                <small>Receba avisos sonoros no app e Push no celular sobre novos Taqqs e grupos</small>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleNotif" onchange="toggleNotifications(this.checked)" />
+                <span class="slider"></span>
+              </label>
             </div>
-            <label class="switch">
-              <input type="checkbox" id="toggleNotif" onchange="toggleNotifications(this.checked)" />
-              <span class="slider"></span>
-            </label>
-          </div>
 
-          <div class="inv-grid">
-            <div class="inv-box"><strong id="cBronze">1</strong>🥉 Bronze</div>
-            <div class="inv-box"><strong id="cPrata">0</strong>🥈 Prata</div>
-            <div class="inv-box"><strong id="cOuro">0</strong>🥇 Ouro</div>
-            <div class="inv-box"><strong id="cDiam">0</strong>💎 Diamante</div>
-          </div>
+            <div class="inv-grid">
+              <div class="inv-box"><strong id="cBronze">1</strong>🥉 Bronze</div>
+              <div class="inv-box"><strong id="cPrata">0</strong>🥈 Prata</div>
+              <div class="inv-box"><strong id="cOuro">0</strong>🥇 Ouro</div>
+              <div class="inv-box"><strong id="cDiam">0</strong>💎 Diamante</div>
+            </div>
 
-          <button class="btn-out" style="width:100%; margin-top:8px; border-color:var(--gold2); color:var(--gold2);" onclick="openMigrateModal(false)">🔄 Vincular Conta Antiga (@apelido)</button>
-          <button class="btn-out" style="width:100%; margin-top:8px;" onclick="logout()">🚪 Sair / Trocar de Conta</button>
+            <button class="btn-out" style="width:100%; margin-top:8px; border-color:var(--gold2); color:var(--gold2);" onclick="openMigrateModal(false)">🔄 Vincular Conta Antiga (@apelido)</button>
+            <button class="btn-out" style="width:100%; margin-top:8px;" onclick="logout()">🚪 Sair / Trocar de Conta</button>
+          </div>
         </div>
 
+        <div id="featuredPostBox"></div>
         <div id="myPosts"></div>
         <p style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:16px;">© 2026 Taqq — Todos os direitos reservados.</p>
       </section>
@@ -833,6 +1047,49 @@
       <button class="nav-btn" id="n-profile" onclick="go('profile')"><span>👤</span><span>Perfil</span></button>
     </nav>
   </div>
+
+  <!-- PÁGINA INTEIRA DE CONVERSA DO GRUPO (ESTILO WHATSAPP) -->
+  <section id="modalGroupChat" class="chat-fullscreen">
+    <div class="chat-topbar">
+      <div class="chat-topbar-left">
+        <button class="icon-btn" onclick="closeGroupChat()" title="Voltar para Grupos">←</button>
+        <div class="chat-grp-badge" id="chatGrpBadge">👥</div>
+        <div class="chat-title-wrap">
+          <strong id="chatGrpName">Grupo</strong>
+          <small id="chatGrpMembers">Carregando membros...</small>
+        </div>
+      </div>
+      <button class="btn-close-chat" onclick="closeGroupChat()">✕ Fechar</button>
+    </div>
+
+    <div class="chat-subbar">
+      <div class="grp-theme-compact">
+        <div style="min-width:0; flex:1;">
+          <strong style="font-size:0.68rem; color:var(--gold2); display:block;">📌 TAQQ PADRÃO (TEMA)</strong>
+          <span id="chatGrpTheme" style="color:var(--text);"></span>
+        </div>
+        <button id="btnEditTheme" class="btn-mini" style="display:none; flex-shrink:0;" onclick="editGroupTheme()">✏️ Editar</button>
+      </div>
+
+      <div id="grpPublicToggleRow" class="setting-row" style="display:none; padding:6px 10px; margin:6px 0 0;">
+        <div>
+          <strong id="grpPublicTitle" style="font-size:0.75rem;">🔒 Grupo Privado</strong>
+          <small id="grpPublicDesc" style="font-size:0.66rem;">Apenas convidados podem entrar</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleGrpPublic" onchange="toggleGroupPublic(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div id="chatMessages" class="chat-stream"></div>
+
+    <div class="chat-bottom-bar">
+      <input type="text" id="inChatMsg" maxlength="280" placeholder="Mensagem no grupo..." onkeydown="if(event.key==='Enter') sendGroupMsg()" />
+      <button class="btn-send-wa" onclick="sendGroupMsg()" title="Enviar mensagem">➤</button>
+    </div>
+  </section>
 
   <!-- MODAL LOGIN SEGURO (FIREBASE AUTH: GOOGLE + E-MAIL/SENHA) -->
   <div id="modalLogin" class="modal">
@@ -936,16 +1193,23 @@
     </div>
   </div>
 
-  <!-- MODAL ESCOLHER ÍCONE DO PERFIL (FAUNA & FOLCLORE DO BRASIL) -->
+  <!-- MODAL FOTO DE PERFIL (COMPRESSÃO) OU ÍCONE -->
   <div id="modalAvatar" class="modal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong style="font-size:1rem; color:var(--gold2);">🇧🇷 Escolha seu Ícone</strong>
+        <strong style="font-size:1rem; color:var(--gold2);">📷 Foto ou Ícone do Perfil</strong>
         <button class="icon-btn" onclick="closeModal('modalAvatar')">✕</button>
       </div>
-      <p style="font-size:0.76rem; color:var(--muted);">
-        Escolha um ícone da fauna ou folclore brasileiro, ou volte para a letra inicial do seu nome.
+      <p style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">
+        Suba uma foto do seu celular (comprimida automaticamente para ficar leve e rápida) ou escolha um ícone abaixo.
       </p>
+
+      <input type="file" id="inProfilePhoto" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)" />
+      <button class="btn-gold" style="margin-bottom:12px;" onclick="document.getElementById('inProfilePhoto').click()">
+        📸 Enviar Foto do Celular (Comprime Auto)
+      </button>
+
+      <div style="font-size:0.72rem; color:var(--muted); font-weight:700; margin-bottom:4px;">OU ESCOLHA UM ÍCONE (FAUNA &amp; FOLCLORE)</div>
       <div id="avatarOptionsGrid" class="avatar-grid"></div>
     </div>
   </div>
@@ -1034,49 +1298,6 @@
       <select id="selInviteGroup" style="margin-bottom:12px;"></select>
       <button class="btn-gold" onclick="sendGroupInvite()">Enviar Convite</button>
       <button class="btn-out" style="width:100%; margin-top:8px;" onclick="closeModal('modalInvite'); openCreateGroup();">+ Criar um novo grupo primeiro</button>
-    </div>
-  </div>
-
-  <!-- MODAL CHAT DO GRUPO -->
-  <div id="modalGroupChat" class="modal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <div>
-          <strong id="chatGrpName" style="font-size:1rem; color:var(--gold2);">Grupo</strong>
-          <small id="chatGrpMembers" style="display:block; font-size:0.7rem; color:var(--muted);"></small>
-        </div>
-        <button class="icon-btn" onclick="closeGroupChat()">✕</button>
-      </div>
-
-      <div id="grpPublicToggleRow" class="setting-row" style="display:none; padding:8px 10px; margin:8px 0;">
-        <div>
-          <strong id="grpPublicTitle" style="font-size:0.78rem;">🔒 Grupo Privado</strong>
-          <small id="grpPublicDesc" style="font-size:0.68rem;">Apenas convidados podem entrar</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleGrpPublic" onchange="toggleGroupPublic(this.checked)" />
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="grp-theme-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong style="font-size:0.72rem; color:var(--gold2);">📌 TAQQ PADRÃO (TEMA)</strong>
-          <button id="btnEditTheme" class="btn-mini" style="display:none;" onclick="editGroupTheme()">✏️ Editar</button>
-        </div>
-        <div id="chatGrpTheme"></div>
-      </div>
-
-      <div style="font-size:0.68rem; color:var(--muted); text-align:center; margin-bottom:6px;">
-        Taqqs aqui dentro não entram no Top 10 público
-      </div>
-
-      <div id="chatMessages" class="chat-list"></div>
-
-      <div class="chat-input-row">
-        <input type="text" id="inChatMsg" maxlength="280" placeholder="Escreva um comentário..." onkeydown="if(event.key==='Enter') sendGroupMsg()" />
-        <button class="btn-out" style="border-color:var(--gold2); color:var(--gold2);" onclick="sendGroupMsg()">Enviar</button>
-      </div>
     </div>
   </div>
 
@@ -1243,6 +1464,7 @@
     let authMode = "login";
     let pendingLegacyMigration = null;
     let notifEnabled = loadStore("taqq_notif_v1", true);
+    let profileDrawerMinimized = loadStore("taqq_prof_min_v1", false);
     let groupLastRead = loadStore("taqq_grp_read_v1", {});
     let shownNotifKeys = new Set(loadStore("taqq_shown_notifs_v1", []));
     let allUsers = [];
@@ -1256,6 +1478,23 @@
     let groupLastTs = {};
     let pendingNotifGroupId = null;
     let notifTimer = null;
+
+    // =========================================================================
+    // GAVETA MINIMIZAR / MAXIMIZAR PERFIL
+    // =========================================================================
+    function syncProfileDrawerUI() {
+      const body = document.getElementById("profileDrawerBody");
+      const btn = document.getElementById("btnProfileDrawer");
+      if (!body || !btn) return;
+      body.classList.toggle("collapsed", profileDrawerMinimized);
+      btn.textContent = profileDrawerMinimized ? "▼ Detalhes" : "▲ Minimizar";
+    }
+
+    function toggleProfileDrawer() {
+      profileDrawerMinimized = !profileDrawerMinimized;
+      saveStore("taqq_prof_min_v1", profileDrawerMinimized);
+      syncProfileDrawerUI();
+    }
 
     // =========================================================================
     // SOM DISCRETO NATIVO (WEB AUDIO API — ZERO ARQUIVOS E ZERO PESO EXTRA)
@@ -1281,7 +1520,7 @@
         unlockAudio();
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
-        const notes = [659.25, 880]; // Mi5 -> Lá5 (toque suave de duas notas)
+        const notes = [659.25, 880];
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -1826,7 +2065,7 @@
     }
 
     // =========================================================================
-    // ÍCONES DE PERFIL (10 FAUNA & FOLCLORE DO BRASIL + LETRA INICIAL)
+    // FOTO DE PERFIL COM COMPRESSÃO AUTOMÁTICA + ÍCONES FAUNA & FOLCLORE
     // =========================================================================
     const AVATAR_OPTIONS = [
       { icon: "🐆", name: "Onça-pintada" },
@@ -1844,9 +2083,69 @@
 
     function getAvatar(handle) {
       if (!handle) return "@";
-      if (user && user.handle === handle && user.avatar) return user.avatar;
-      if (userAvatars[handle]) return userAvatars[handle];
+      let val = "";
+      if (user && user.handle === handle && user.avatar) val = user.avatar;
+      else if (userAvatars[handle]) val = userAvatars[handle];
+
+      if (val && val.startsWith("data:image/")) {
+        return `<img src="${val}" alt="" />`;
+      }
+      if (val) return val;
       return handle.slice(1, 2).toUpperCase();
+    }
+
+    function compressProfilePhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Falha ao ler arquivo"));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Imagem inválida"));
+          img.onload = () => {
+            const SIZE = 144; // 144x144px (nitidez 2x retina para avatar 72px, ~6-10 KB)
+            const canvas = document.createElement("canvas");
+            canvas.width = SIZE;
+            canvas.height = SIZE;
+            const ctx = canvas.getContext("2d");
+
+            // Recorte quadrado centralizado
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, SIZE, SIZE);
+
+            // Tenta WebP leve; faz fallback para JPEG se o navegador não suportar
+            let dataUrl = canvas.toDataURL("image/webp", 0.76);
+            if (!dataUrl.startsWith("data:image/webp")) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.76);
+            }
+            resolve(dataUrl);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProfilePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file || !user) return;
+
+      toast("⏳ Comprimindo foto...");
+      try {
+        const compressed = await compressProfilePhoto(file);
+        const kb = Math.max(1, Math.round((compressed.length * 3) / 4 / 1024));
+        user.avatar = compressed;
+        userAvatars[user.handle] = compressed;
+        saveUser();
+        closeModal("modalAvatar");
+        render();
+        toast(`✅ Foto salva e comprimida (${kb} KB)!`);
+      } catch (e) {
+        console.error(e);
+        toast("❌ Não foi possível processar esta imagem.");
+      }
     }
 
     function openAvatarModal() {
@@ -1855,7 +2154,7 @@
       const initial = user.handle.slice(1, 2).toUpperCase();
       document.getElementById("avatarOptionsGrid").innerHTML = AVATAR_OPTIONS.map(opt => {
         const display = opt.icon || initial;
-        const selected = cur === opt.icon ? "sel" : "";
+        const selected = !cur.startsWith("data:image/") && cur === opt.icon ? "sel" : "";
         return `
           <button class="avatar-opt ${selected}" onclick="selectAvatar('${opt.icon}')">
             <span>${display}</span>
@@ -2180,15 +2479,26 @@
       toast(accept ? `✅ Você entrou no grupo ${g.name}!` : "Convite recusado.");
     }
 
+    // Cor distinta por participante no chat do grupo
+    const SENDER_COLORS = ["#38BDF8", "#34D399", "#F472B6", "#A78BFA", "#FB923C", "#2DD4BF", "#F87171"];
+    function getSenderColor(handle) {
+      if (!handle) return "#38BDF8";
+      let hash = 0;
+      for (let i = 0; i < handle.length; i++) hash = handle.charCodeAt(i) + ((hash << 5) - hash);
+      return SENDER_COLORS[Math.abs(hash) % SENDER_COLORS.length];
+    }
+
     function openGroupChat(grpId) {
       const g = myGroups.find(x => x.id === grpId);
       if (!g || !db) return;
       activeGroupId = grpId;
       markGroupRead(grpId, g.lastMsgTs || Date.now());
       renderGroups();
+
+      document.getElementById("chatGrpBadge").textContent = String(g.name || "G").slice(0, 1).toUpperCase();
       document.getElementById("chatGrpName").textContent = g.name;
       document.getElementById("chatGrpTheme").textContent = g.theme || "Sem tema definido.";
-      document.getElementById("chatGrpMembers").textContent = `👥 ${(g.members || []).length} membro(s): ${(g.members || []).join(", ")}`;
+      document.getElementById("chatGrpMembers").textContent = `${(g.members || []).length} membro(s): ${(g.members || []).join(", ")}`;
       const isOwner = g.owner === user.handle;
       document.getElementById("btnEditTheme").style.display = isOwner ? "inline-block" : "none";
       document.getElementById("grpPublicToggleRow").style.display = isOwner ? "flex" : "none";
@@ -2197,28 +2507,31 @@
 
       if (activeGroupMsgUnsub) activeGroupMsgUnsub();
       activeGroupMsgUnsub = db.collection("groups").doc(grpId).collection("messages")
-        .orderBy("ts", "desc").limit(40)
+        .orderBy("ts", "desc").limit(50)
         .onSnapshot(snap => {
           const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
           markGroupRead(grpId, msgs.length ? msgs[msgs.length - 1].ts : Date.now());
           const box = document.getElementById("chatMessages");
-          box.innerHTML = msgs.length
+          const notice = `<div class="chat-notice-pill">🔒 Taqqs deste grupo são privados e não entram no Top 10 público</div>`;
+          box.innerHTML = notice + (msgs.length
             ? msgs.map(m => {
                 const liked = user && (m.by || []).includes(user.handle);
                 const isMine = user && m.author === user.handle;
+                const senderColor = isMine ? "var(--gold2)" : getSenderColor(m.author);
                 return `
-                  <div class="chat-msg ${isMine ? "mine" : ""}">
-                    <div class="chat-head">
-                      <strong>${getAvatar(m.author)} ${m.author}</strong>
-                      <span>${fmtTime(m.ts)}</span>
-                    </div>
-                    <div>${String(m.text || "").replace(/</g, "&lt;")}</div>
-                    <div class="chat-foot">
-                      <button class="btn-mini ${liked ? "following" : ""}" onclick="likeGroupMsg('${m.id}')">⛳ Taqq (${m.likes || 0})</button>
+                  <div class="chat-bubble-row ${isMine ? "mine" : "other"}">
+                    ${!isMine ? `<div class="avatar" style="width:30px; height:30px; font-size:0.85rem;">${getAvatar(m.author)}</div>` : ""}
+                    <div class="chat-bubble">
+                      <span class="chat-sender" style="color:${senderColor};">${isMine ? "Você (" + m.author + ")" : m.author}</span>
+                      <div>${String(m.text || "").replace(/</g, "&lt;")}</div>
+                      <div class="chat-meta-foot">
+                        <span class="chat-ts">${fmtTime(m.ts)}</span>
+                        <button class="btn-mini ${liked ? "following" : ""}" style="padding:2px 6px; font-size:0.65rem;" onclick="likeGroupMsg('${m.id}')">⛳ ${m.likes || 0}</button>
+                      </div>
                     </div>
                   </div>`;
               }).join("")
-            : `<p style="text-align:center; color:var(--muted); font-size:0.8rem; padding:16px;">Nenhuma mensagem ainda. Comece a conversa!</p>`;
+            : `<p style="text-align:center; color:var(--muted); font-size:0.82rem; padding:24px;">Nenhuma mensagem ainda. Envie a primeira abaixo!</p>`);
           box.scrollTop = box.scrollHeight;
         });
     }
@@ -2312,14 +2625,15 @@
       return h < 24 ? h + "h" : Math.floor(h / 24) + "d";
     }
 
-    function cardHTML(p, rank) {
+    function cardHTML(p, rank, isFeatured = false) {
       const isMine = user && ((p.uid && p.uid === user.uid) || p.author === user.handle);
       const isFollowing = user && (user.following || []).includes(p.author);
       const liked = user && (p.by || []).includes(user.handle);
       const disliked = user && (p.traqqBy || []).includes(user.handle);
-      const bClass = p.boost ? "b-" + p.boost : "";
+      const bClass = isFeatured ? "featured-taqq" : (p.boost ? "b-" + p.boost : "");
       return `
         <article class="card ${bClass}">
+          ${isFeatured ? `<div class="featured-ribbon">🏆 Taqq em Destaque · Mais curtido</div>` : ""}
           ${p.repost ? `<span class="repost-note">🔁 Repostado de ${p.repost}</span>` : ""}
           <div class="card-top">
             <div class="author">
@@ -2379,12 +2693,13 @@
     function render() {
       if (user) {
         checkTop10Bonus();
+        syncProfileDrawerUI();
         const flw = user.following || [];
         const followersCount = allUsers.filter(u => (u.following || []).includes(user.handle)).length;
 
         document.getElementById("hdrTaqqs").textContent = user.taqqs;
         document.getElementById("pHandle").textContent = user.handle;
-        document.getElementById("pAvatar").textContent = getAvatar(user.handle);
+        document.getElementById("pAvatar").innerHTML = getAvatar(user.handle);
         document.getElementById("pFollowingCount").textContent = flw.length;
         document.getElementById("pFollowersCount").textContent = followersCount;
         document.getElementById("followingTotal").textContent = flw.length;
@@ -2449,8 +2764,20 @@
 
       if (user) {
         const mine = posts.filter(p => p.author === user.handle);
+        const originals = mine.filter(p => !p.repost);
+        const featured = originals.length
+          ? [...originals].sort((a, b) => ((b.likes || 0) - (a.likes || 0)) || (b.ts - a.ts))[0]
+          : (mine[0] || null);
+
+        document.getElementById("featuredPostBox").innerHTML = featured
+          ? cardHTML(featured, undefined, true)
+          : "";
+
+        const others = featured ? mine.filter(p => p.id !== featured.id) : mine;
         document.getElementById("myPosts").innerHTML = mine.length
-          ? mine.map(p => cardHTML(p)).join("")
+          ? (others.length
+              ? `<div style="font-size:0.74rem; color:var(--muted); font-weight:800; margin:6px 0 8px;">HISTÓRICO DE TAQQS (${others.length})</div>` + others.map(p => cardHTML(p)).join("")
+              : "")
           : `<p style="font-size:0.84rem; color:var(--muted);">Você ainda não lançou sua primeira tacada.</p>`;
       }
     }
@@ -2915,6 +3242,7 @@
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.getElementById("btnTheme").textContent = savedTheme === "dark" ? "☀️" : "🌙";
     document.getElementById("toggleNotif").checked = notifEnabled;
+    syncProfileDrawerUI();
     initTTT();
     initMem(12);
   </script>
