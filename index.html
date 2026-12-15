@@ -13,7 +13,9 @@
   <link rel="manifest" href="manifest.json" />
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
   <style>
     :root {
@@ -228,15 +230,15 @@
       align-items: center;
       border-top: 1px solid var(--border);
       padding-top: 10px;
-      gap: 4px;
+      gap: 2px;
     }
     .act-btn {
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 6px 8px;
+      padding: 6px 5px;
       border-radius: 10px;
-      font-size: 0.78rem;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -285,6 +287,21 @@
       font-size: 0.82rem;
       width: 100%;
       cursor: pointer;
+    }
+    .btn-google {
+      background: #FFFFFF;
+      color: #141824;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
     .btn-out {
       background: var(--elev);
@@ -340,7 +357,7 @@
     }
     .mem-card.open { border-color: var(--gold2); background: rgba(212, 175, 55, 0.22); }
     .mem-card.done { border-color: var(--ok); opacity: 0.75; }
-    input[type="text"], input[type="password"], textarea, select {
+    input[type="text"], input[type="email"], input[type="password"], textarea, select {
       width: 100%;
       background: var(--elev);
       color: var(--text);
@@ -773,7 +790,7 @@
           <div class="setting-row">
             <div>
               <strong>🔔 Notificações (Taqqs e Grupos)</strong>
-              <small>Avisa sobre novos Taqqs, curtidas e mensagens nos grupos</small>
+              <small>Receba avisos e Push no celular sobre novos Taqqs e mensagens</small>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggleNotif" onchange="toggleNotifications(this.checked)" />
@@ -813,6 +830,54 @@
       </button>
       <button class="nav-btn" id="n-profile" onclick="go('profile')"><span>👤</span><span>Perfil</span></button>
     </nav>
+  </div>
+
+  <!-- MODAL LOGIN SEGURO (FIREBASE AUTH: GOOGLE + E-MAIL/SENHA) -->
+  <div id="modalLogin" class="modal">
+    <div class="modal-box">
+      <strong style="font-size:1.15rem; display:block; margin-bottom:6px;">⛳ Entrar no Taqq</strong>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">
+        Acesse sua conta protegida com Google ou E-mail e Senha.
+      </p>
+
+      <button class="btn-google" onclick="doGoogleAuth()">
+        <span>G</span> <span>Continuar com Google</span>
+      </button>
+
+      <div style="text-align:center; font-size:0.72rem; color:var(--muted); margin:12px 0;">— ou use E-mail e Senha —</div>
+
+      <div class="tabs" style="margin-bottom:10px;">
+        <button class="tab-btn active" id="tabAuthLogin" onclick="setAuthTab('login')">Entrar</button>
+        <button class="tab-btn" id="tabAuthSignup" onclick="setAuthTab('signup')">Criar Conta</button>
+      </div>
+
+      <div id="signupHandleBox" style="display:none; margin-bottom:8px;">
+        <input type="text" id="loginHandle" maxlength="20" placeholder="Seu @apelido (ex: daniel_pro)" />
+      </div>
+      <input type="email" id="loginEmail" placeholder="Seu e-mail" style="margin-bottom:8px;" />
+      <input type="password" id="loginPass" maxlength="40" placeholder="Sua senha (mín. 6 caracteres)" onkeydown="if(event.key==='Enter') doEmailAuth()" />
+      <button id="btnAuth" class="btn-gold" style="margin-top:12px;" onclick="doEmailAuth()">Entrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DENUNCIAR POST -->
+  <div id="modalReport" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:1rem; color:var(--bad);">🚩 Denunciar Publicação</strong>
+        <button class="icon-btn" onclick="closeModal('modalReport')">✕</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+        Por que você deseja denunciar este Taqq de <strong id="repPostAuthor" style="color:var(--text);"></strong>?
+      </p>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn-out" onclick="document.getElementById('repReason').value='Spam ou propaganda abusiva'">Spam</button>
+        <button class="btn-out" onclick="document.getElementById('repReason').value='Ofensa, assédio ou discurso de ódio'">Ofensa / Ódio</button>
+        <button class="btn-out" onclick="document.getElementById('repReason').value='Conteúdo impróprio ou ilegal'">Conteúdo impróprio</button>
+      </div>
+      <textarea id="repReason" rows="3" maxlength="250" placeholder="Descreva o motivo da denúncia..."></textarea>
+      <button class="btn-gold" style="margin-top:12px; background:var(--bad); color:#FFFFFF;" onclick="submitReport()">Enviar Denúncia</button>
+    </div>
   </div>
 
   <!-- MODAL DICAS PARA A TACADA DO DIA -->
@@ -898,19 +963,6 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN / CADASTRO COM SENHA -->
-  <div id="modalLogin" class="modal">
-    <div class="modal-box">
-      <strong style="font-size:1.1rem; display:block; margin-bottom:8px;">⛳ Entrar no Taqq</strong>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
-        Escolha seu <strong>@apelido</strong> e uma <strong>senha ou PIN</strong> (mín. 4 dígitos). Se o apelido for novo, sua conta será criada na hora; se já existir, digite sua senha para entrar.
-      </p>
-      <input type="text" id="loginInput" maxlength="20" placeholder="Seu @apelido (ex: daniel_pro)" style="margin-bottom:8px;" />
-      <input type="password" id="loginPass" maxlength="30" placeholder="Sua senha ou PIN (mín. 4 caracteres)" />
-      <button id="btnAuth" class="btn-gold" style="margin-top:12px;" onclick="doAuth()">Entrar / Criar Conta</button>
-    </div>
-  </div>
-
   <!-- MODAL POSTAR -->
   <div id="modalPost" class="modal">
     <div class="modal-box">
@@ -970,7 +1022,6 @@
         <button class="icon-btn" onclick="closeGroupChat()">✕</button>
       </div>
 
-      <!-- Chave Público/Privado (visível apenas para o criador do grupo) -->
       <div id="grpPublicToggleRow" class="setting-row" style="display:none; padding:8px 10px; margin:8px 0;">
         <div>
           <strong id="grpPublicTitle" style="font-size:0.78rem;">🔒 Grupo Privado</strong>
@@ -1033,6 +1084,7 @@
 
   <script>
     const OWNER_WHATSAPP = "";
+    const VAPID_KEY = "BA6Th4a3f1-6MadQ_AmcpHNYctJ5cNlHjjC0G1J6peZ_osQUPHUfPeCvKzGu8NwzM3A0HEzMq6FEF-veGNb2kN8";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDrezRxbIoZdprFkBW7LNKCWPTVziKvVec",
@@ -1044,11 +1096,21 @@
     };
 
     let db = null;
+    let auth = null;
+    let messaging = null;
+
     try {
       firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
       db = firebase.firestore();
       db.settings({ experimentalAutoDetectLongPolling: true });
     } catch (e) { console.error(e); }
+
+    try {
+      if (firebase.messaging && firebase.messaging.isSupported()) {
+        messaging = firebase.messaging();
+      }
+    } catch (e) { console.log("FCM indisponível neste navegador."); }
 
     function loadStore(k, def) {
       try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }
@@ -1105,7 +1167,7 @@
     try { history.replaceState({ screen: "feed" }, "", "#feed"); } catch (e) {}
 
     window.addEventListener("popstate", (e) => {
-      const openModals = ["modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
+      const openModals = ["modalReport", "modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
       for (const mId of openModals) {
         const el = document.getElementById(mId);
         if (el && el.classList.contains("open")) {
@@ -1118,17 +1180,8 @@
       go(nextScreen, true);
     });
 
-    async function hashPass(str) {
-      if (window.crypto && crypto.subtle) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("taqq_salt_" + str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      let h = 0;
-      for (let i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i);
-      return String(h);
-    }
-
-    let user = loadStore("taqq_auth_v4", null);
+    let user = null;
+    let authMode = "login";
     let notifEnabled = loadStore("taqq_notif_v1", true);
     let groupLastRead = loadStore("taqq_grp_read_v1", {});
     let allUsers = [];
@@ -1145,11 +1198,270 @@
 
     let myGroups = [];
     let myInvites = [];
+    let feedUnsub = null;
+    let usersUnsub = null;
+    let pubGrpUnsub = null;
     let grpUnsub = null;
     let invUnsub = null;
     let activeGroupId = null;
     let activeGroupMsgUnsub = null;
     let inviteTargetHandle = "";
+    let reportTargetPost = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      document.getElementById("btnTheme").textContent = next === "dark" ? "☀️" : "🌙";
+      saveStore("taqq_theme", next);
+    }
+
+    // =========================================================================
+    // AUTENTICAÇÃO SEGURA (FIREBASE AUTH)
+    // =========================================================================
+    function setAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabAuthLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabAuthSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("signupHandleBox").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("btnAuth").textContent = mode === "signup" ? "Criar Conta Protegida" : "Entrar";
+    }
+
+    async function doGoogleAuth() {
+      if (!auth) return toast("Sem conexão com autenticação.");
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+      } catch (e) {
+        console.error(e);
+        if (e.code === "auth/popup-blocked") toast("Libere o pop-up do navegador para entrar com Google.");
+        else if (e.code === "auth/unauthorized-domain") toast("Adicione este domínio em Authentication > Configurações.");
+        else toast("Não foi possível entrar com Google.");
+      }
+    }
+
+    async function doEmailAuth() {
+      if (!auth || !db) return toast("Sem conexão com o banco.");
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      if (!email || !email.includes("@")) return toast("Digite um e-mail válido.");
+      if (pass.length < 6) return toast("A senha precisa ter pelo menos 6 caracteres.");
+
+      const btn = document.getElementById("btnAuth");
+      btn.disabled = true;
+      btn.textContent = "Aguarde...";
+
+      try {
+        if (authMode === "signup") {
+          const raw = document.getElementById("loginHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
+          if (raw.length < 2) {
+            btn.disabled = false;
+            btn.textContent = "Criar Conta Protegida";
+            return toast("Escolha um @apelido válido (mín. 2 letras).");
+          }
+          const handle = "@" + raw;
+          const dup = await db.collection("users").where("handle", "==", handle).limit(1).get();
+          if (!dup.empty) {
+            btn.disabled = false;
+            btn.textContent = "Criar Conta Protegida";
+            return toast(`O apelido ${handle} já está em uso! Escolha outro.`);
+          }
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          const profile = {
+            uid: cred.user.uid,
+            id: cred.user.uid,
+            handle,
+            email,
+            avatar: "",
+            taqqs: 5,
+            lastPost: 0,
+            extra: 0,
+            top10Day: "",
+            following: [],
+            boosters: { bronze: 1, prata: 0, ouro: 0, diamante: 0 },
+            createdAt: Date.now()
+          };
+          await db.collection("users").doc(cred.user.uid).set(profile);
+          toast(`✅ Conta criada: ${handle}!`);
+        } else {
+          await auth.signInWithEmailAndPassword(email, pass);
+        }
+        document.getElementById("loginPass").value = "";
+      } catch (e) {
+        console.error(e);
+        if (e.code === "auth/email-already-in-use") toast("Este e-mail já possui conta. Mude para a aba Entrar.");
+        else if (e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" || e.code === "auth/user-not-found") toast("❌ E-mail ou senha incorretos.");
+        else toast("Erro ao autenticar: " + (e.message || "tente novamente."));
+      }
+      btn.disabled = false;
+      btn.textContent = authMode === "signup" ? "Criar Conta Protegida" : "Entrar";
+    }
+
+    function logout() {
+      if (auth) auth.signOut();
+      toast("Você saiu da conta.");
+    }
+
+    function saveUser() {
+      if (!user || !db || !user.uid) return;
+      if (!user.following) user.following = [];
+      db.collection("users").doc(user.uid).set(user, { merge: true }).catch(() => {});
+    }
+
+    // =========================================================================
+    // PUSH NOTIFICATIONS (VAPID + SERVICE WORKER)
+    // =========================================================================
+    async function registerPushToken() {
+      if (!messaging || !user || !db || !("serviceWorker" in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        await navigator.serviceWorker.ready;
+        const token = await messaging.getToken({
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: reg
+        });
+        if (token && user.fcmToken !== token) {
+          user.fcmToken = token;
+          saveUser();
+        }
+      } catch (e) {
+        console.log("Push SW ainda não publicado ou bloqueado:", e.message);
+      }
+    }
+
+    if (messaging) {
+      messaging.onMessage((payload) => {
+        const title = (payload.notification && payload.notification.title) || "⛳ Novidade no Taqq";
+        const body = (payload.notification && payload.notification.body) || "";
+        notifyUpdate(title, body);
+      });
+    }
+
+    async function toggleNotifications(checked) {
+      notifEnabled = checked;
+      saveStore("taqq_notif_v1", notifEnabled);
+      if (notifEnabled) {
+        if ("Notification" in window) {
+          try {
+            const perm = await Notification.requestPermission();
+            if (perm === "granted") {
+              await registerPushToken();
+              toast("🔔 Notificações Push ativadas!");
+            } else {
+              toast("🔔 Avisos internos ativados (libere permissão no navegador para Push).");
+            }
+          } catch (e) { toast("🔔 Notificações ativadas!"); }
+        } else {
+          toast("🔔 Avisos internos ativados! (No iPhone, instale na Tela de Início.)");
+        }
+      } else {
+        toast("🔕 Notificações desativadas.");
+      }
+    }
+
+    if (auth) {
+      auth.onAuthStateChanged(async (authUser) => {
+        if (authUser) {
+          try {
+            const ref = db.collection("users").doc(authUser.uid);
+            const snap = await ref.get();
+            if (snap.exists) {
+              user = { following: [], avatar: "", ...snap.data(), uid: authUser.uid, id: authUser.uid };
+            } else {
+              const baseRaw = (authUser.displayName || (authUser.email ? authUser.email.split("@")[0] : "jogador"))
+                .replace(/[^a-zA-Z0-9_]/g, "").slice(0, 15) || "usuario";
+              let handle = "@" + baseRaw;
+              const dup = await db.collection("users").where("handle", "==", handle).limit(1).get();
+              if (!dup.empty) handle = "@" + baseRaw + Math.floor(10 + Math.random() * 89);
+
+              user = {
+                uid: authUser.uid,
+                id: authUser.uid,
+                handle,
+                email: authUser.email || "",
+                avatar: "",
+                taqqs: 5,
+                lastPost: 0,
+                extra: 0,
+                top10Day: "",
+                following: [],
+                boosters: { bronze: 1, prata: 0, ouro: 0, diamante: 0 },
+                createdAt: Date.now()
+              };
+              await ref.set(user);
+            }
+
+            document.getElementById("modalLogin").classList.remove("open");
+            connectUserGroups();
+            connectUsersDirectory();
+            connectPublicGroups();
+            connectFeed();
+            render();
+
+            if (notifEnabled && "Notification" in window && Notification.permission === "granted") {
+              registerPushToken();
+            }
+          } catch (e) {
+            console.error(e);
+            toast("Erro ao carregar seu perfil.");
+          }
+        } else {
+          user = null;
+          if (feedUnsub) { feedUnsub(); feedUnsub = null; }
+          if (usersUnsub) { usersUnsub(); usersUnsub = null; }
+          if (pubGrpUnsub) { pubGrpUnsub(); pubGrpUnsub = null; }
+          if (grpUnsub) { grpUnsub(); grpUnsub = null; }
+          if (invUnsub) { invUnsub(); invUnsub = null; }
+          posts = []; myGroups = []; myInvites = []; allUsers = []; publicGroups = [];
+          initialFeedLoaded = false; initialGroupsLoaded = false; groupLastTs = {};
+          updateUnreadBadges();
+          document.getElementById("modalLogin").classList.add("open");
+        }
+      });
+    }
+
+    // =========================================================================
+    // DENUNCIAR POST (COLEÇÃO REPORTS)
+    // =========================================================================
+    function openReportModal(postId) {
+      if (!user) return document.getElementById("modalLogin").classList.add("open");
+      const p = posts.find(x => x.id === postId);
+      if (!p) return;
+      reportTargetPost = p;
+      document.getElementById("repPostAuthor").textContent = p.author;
+      document.getElementById("repReason").value = "";
+      openModal("modalReport");
+    }
+
+    async function submitReport() {
+      if (!user || !db || !reportTargetPost) return;
+      const reason = document.getElementById("repReason").value.trim();
+      if (reason.length < 3) return toast("Informe o motivo da denúncia.");
+      try {
+        await db.collection("reports").add({
+          postId: reportTargetPost.id,
+          postText: String(reportTargetPost.text || "").slice(0, 280),
+          postAuthor: reportTargetPost.author || "",
+          postUid: reportTargetPost.uid || "",
+          reportedBy: user.handle,
+          reporterUid: user.uid,
+          reason: reason.slice(0, 250),
+          ts: Date.now()
+        });
+        reportTargetPost = null;
+        closeModal("modalReport");
+        toast("🚩 Denúncia enviada para moderação. Obrigado!");
+      } catch (e) {
+        console.error(e);
+        toast("Erro ao enviar denúncia.");
+      }
+    }
 
     // =========================================================================
     // DICAS DIÁRIAS DE ENGAJAMENTO
@@ -1255,7 +1567,8 @@
 
     function connectPublicGroups() {
       if (!db) return;
-      db.collection("groups").where("isPublic", "==", true).onSnapshot(snap => {
+      if (pubGrpUnsub) pubGrpUnsub();
+      pubGrpUnsub = db.collection("groups").where("isPublic", "==", true).onSnapshot(snap => {
         publicGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (document.getElementById("modalSearch").classList.contains("open")) renderSearch();
       });
@@ -1313,7 +1626,8 @@
 
     function connectUsersDirectory() {
       if (!db) return;
-      db.collection("users").onSnapshot(snap => {
+      if (usersUnsub) usersUnsub();
+      usersUnsub = db.collection("users").onSnapshot(snap => {
         allUsers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         userAvatars = {};
         allUsers.forEach(d => {
@@ -1322,20 +1636,6 @@
         render();
         if (document.getElementById("modalSearch").classList.contains("open")) renderSearch();
       });
-    }
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
-    }
-
-    function toggleTheme() {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      document.getElementById("btnTheme").textContent = next === "dark" ? "☀️" : "🌙";
-      saveStore("taqq_theme", next);
     }
 
     function isGroupUnread(g) {
@@ -1368,24 +1668,6 @@
         const showOnBall = totalAlerts > 0 && user && !canPost();
         bBadge.textContent = totalAlerts > 9 ? "9+" : String(totalAlerts);
         bBadge.classList.toggle("show", showOnBall);
-      }
-    }
-
-    async function toggleNotifications(checked) {
-      notifEnabled = checked;
-      saveStore("taqq_notif_v1", notifEnabled);
-      if (notifEnabled) {
-        if ("Notification" in window) {
-          try {
-            const perm = await Notification.requestPermission();
-            if (perm === "granted") toast("🔔 Notificações do sistema ativadas!");
-            else toast("🔔 Avisos internos ativados.");
-          } catch (e) { toast("🔔 Notificações ativadas!"); }
-        } else {
-          toast("🔔 Avisos internos ativados!");
-        }
-      } else {
-        toast("🔕 Notificações desativadas.");
       }
     }
 
@@ -1428,85 +1710,6 @@
       } else {
         go("feed");
       }
-    }
-
-    function saveUser() {
-      if (!user) return;
-      if (!user.following) user.following = [];
-      saveStore("taqq_auth_v4", user);
-      if (db && user.id) {
-        db.collection("users").doc(user.id).set(user, { merge: true }).catch(() => {});
-      }
-    }
-
-    async function doAuth() {
-      if (!db) return toast("Sem conexão com o banco.");
-      const raw = document.getElementById("loginInput").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-      const pass = document.getElementById("loginPass").value.trim();
-      if (raw.length < 2) return toast("Digite um apelido válido (mín. 2 letras).");
-      if (pass.length < 4) return toast("A senha/PIN precisa ter pelo menos 4 caracteres.");
-
-      const btn = document.getElementById("btnAuth");
-      btn.disabled = true;
-      btn.textContent = "Verificando...";
-
-      try {
-        const docId = raw.toLowerCase();
-        const pHash = await hashPass(pass);
-        const ref = db.collection("users").doc(docId);
-        const snap = await ref.get();
-
-        if (snap.exists) {
-          const data = snap.data();
-          if (data.passHash !== pHash) {
-            btn.disabled = false;
-            btn.textContent = "Entrar / Criar Conta";
-            return toast("❌ Senha incorreta para @" + raw + "!");
-          }
-          user = { following: [], avatar: "", ...data };
-          toast("🔓 Bem-vindo de volta, " + user.handle + "!");
-        } else {
-          user = {
-            id: docId,
-            handle: "@" + raw,
-            passHash: pHash,
-            avatar: "",
-            taqqs: 5,
-            lastPost: 0,
-            extra: 0,
-            top10Day: "",
-            following: [],
-            boosters: { bronze: 1, prata: 0, ouro: 0, diamante: 0 },
-            createdAt: Date.now()
-          };
-          await ref.set(user);
-          toast("✅ Conta criada e protegida: " + user.handle + "!");
-        }
-
-        saveStore("taqq_auth_v4", user);
-        document.getElementById("modalLogin").classList.remove("open");
-        document.getElementById("loginPass").value = "";
-        connectUserGroups();
-        render();
-      } catch (e) {
-        console.error(e);
-        toast("Erro ao entrar. Tente novamente.");
-      }
-      btn.disabled = false;
-      btn.textContent = "Entrar / Criar Conta";
-    }
-
-    function logout() {
-      user = null;
-      if (grpUnsub) { grpUnsub(); grpUnsub = null; }
-      if (invUnsub) { invUnsub(); invUnsub = null; }
-      myGroups = []; myInvites = []; initialGroupsLoaded = false; groupLastTs = {};
-      try { localStorage.removeItem("taqq_auth_v4"); } catch (e) {}
-      document.getElementById("loginInput").value = "";
-      document.getElementById("loginPass").value = "";
-      document.getElementById("modalLogin").classList.add("open");
-      updateUnreadBadges();
-      toast("Você saiu da conta.");
     }
 
     function toggleFollow(targetHandle) {
@@ -1657,6 +1860,7 @@
         name: name.slice(0, 35),
         theme: (theme || "Bem-vindos ao grupo!").slice(0, 280),
         owner: user.handle,
+        ownerUid: user.uid,
         isPublic: false,
         members: [user.handle],
         invites: [],
@@ -1776,6 +1980,7 @@
       markGroupRead(activeGroupId, now);
       await db.collection("groups").doc(activeGroupId).collection("messages").add({
         author: user.handle,
+        uid: user.uid,
         text: cleanText,
         likes: 0,
         by: [],
@@ -1837,7 +2042,7 @@
     }
 
     function cardHTML(p, rank) {
-      const isMine = user && p.author === user.handle;
+      const isMine = user && ((p.uid && p.uid === user.uid) || p.author === user.handle);
       const isFollowing = user && (user.following || []).includes(p.author);
       const liked = user && (p.by || []).includes(user.handle);
       const disliked = user && (p.traqqBy || []).includes(user.handle);
@@ -1869,6 +2074,7 @@
             <button class="act-btn ${liked ? "liked" : ""}" onclick="reactPost('${p.id}', 'taqq')">⛳ Taqq (${p.likes || 0})</button>
             <button class="act-btn ${disliked ? "disliked" : ""}" onclick="reactPost('${p.id}', 'traqq')">👎 Traqq</button>
             <button class="act-btn" onclick="repost('${p.id}')">🔁 Repostar</button>
+            ${!isMine ? `<button class="act-btn" onclick="openReportModal('${p.id}')" title="Denunciar post">🚩 Denunciar</button>` : ""}
           </div>
         </article>`;
     }
@@ -1876,7 +2082,7 @@
     async function deletePost(id) {
       if (!user || !db) return;
       const p = posts.find(x => x.id === id);
-      if (!p || p.author !== user.handle) return;
+      if (!p) return;
 
       const msg = p.repost
         ? "Deseja excluir este repost?"
@@ -1980,11 +2186,8 @@
 
     function connectFeed() {
       if (!db) return;
-      ["seed_b1", "seed_b2", "seed_b3"].forEach(id => {
-        db.collection("taqqs").doc(id).delete().catch(() => {});
-      });
-
-      db.collection("taqqs").orderBy("ts", "desc").limit(50).onSnapshot(snap => {
+      if (feedUnsub) feedUnsub();
+      feedUnsub = db.collection("taqqs").orderBy("ts", "desc").limit(50).onSnapshot(snap => {
         if (initialFeedLoaded && notifEnabled) {
           snap.docChanges().forEach(change => {
             const d = change.doc.data();
@@ -2033,8 +2236,16 @@
       const o = posts.find(x => x.id === id);
       if (!o) return;
       await db.collection("taqqs").add({
-        author: user.handle, repost: o.author, ad: false,
-        text: o.text, likes: 0, by: [], traqqBy: [], boost: "", ts: Date.now()
+        uid: user.uid,
+        author: user.handle,
+        repost: o.author,
+        ad: false,
+        text: o.text,
+        likes: 0,
+        by: [],
+        traqqBy: [],
+        boost: "",
+        ts: Date.now()
       });
       toast("🔁 Taqq repostado no feed!");
     }
@@ -2069,8 +2280,15 @@
       saveUser();
       closeCompose();
       await db.collection("taqqs").add({
-        author: user.handle, ad: false, text: text.slice(0, 280),
-        likes: 0, by: [], traqqBy: [], boost, ts: Date.now()
+        uid: user.uid,
+        author: user.handle,
+        ad: false,
+        text: text.slice(0, 280),
+        likes: 0,
+        by: [],
+        traqqBy: [],
+        boost,
+        ts: Date.now()
       });
       render();
       toast("⛳ Tacada lançada em tempo real!");
@@ -2079,7 +2297,7 @@
     const SURVEY_Q = [
       "1. Clareza da proposta de 1 postagem por dia (tacada única)",
       "2. Atratividade do limite de 280 caracteres",
-      "3. Facilidade para criar o @apelido com senha e começar a usar",
+      "3. Facilidade para criar conta segura (Google/E-mail) e começar a usar",
       "4. Velocidade de carregamento do aplicativo",
       "5. Qualidade visual e sensação de exclusividade das cores",
       "6. Identidade da logo minimalista (T e Q dourado/branco)",
@@ -2139,6 +2357,7 @@
 
       if (db) {
         await db.collection("feedbacks").add({
+          uid: user ? user.uid : "",
           user: user ? user.handle : "@anonimo",
           media: Number(media),
           respostas: surveyAns,
@@ -2425,11 +2644,6 @@
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.getElementById("btnTheme").textContent = savedTheme === "dark" ? "☀️" : "🌙";
     document.getElementById("toggleNotif").checked = notifEnabled;
-    if (!user) document.getElementById("modalLogin").classList.add("open");
-    else connectUserGroups();
-    connectUsersDirectory();
-    connectPublicGroups();
-    connectFeed();
     initTTT();
     initMem(12);
   </script>
