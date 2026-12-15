@@ -101,7 +101,6 @@
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* 3 Botões Alinhados no Topo do Feed */
     .feed-top-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -804,6 +803,8 @@
             <div class="inv-box"><strong id="cOuro">0</strong>🥇 Ouro</div>
             <div class="inv-box"><strong id="cDiam">0</strong>💎 Diamante</div>
           </div>
+
+          <button class="btn-out" style="width:100%; margin-top:8px; border-color:var(--gold2); color:var(--gold2);" onclick="openMigrateModal(false)">🔄 Vincular Conta Antiga (@apelido)</button>
           <button class="btn-out" style="width:100%; margin-top:8px;" onclick="logout()">🚪 Sair / Trocar de Conta</button>
         </div>
 
@@ -840,6 +841,10 @@
         Acesse sua conta protegida com Google ou E-mail e Senha.
       </p>
 
+      <div id="pendingMigrationBanner" style="display:none; background:rgba(16,185,129,0.14); border:1px solid var(--ok); color:var(--ok); border-radius:10px; padding:8px 10px; font-size:0.75rem; margin-bottom:10px;">
+        ✅ Conta antiga <strong id="pendingMigHandle"></strong> verificada! Entre com Google ou crie seu login abaixo para concluir o vínculo.
+      </div>
+
       <button class="btn-google" onclick="doGoogleAuth()">
         <span>G</span> <span>Continuar com Google</span>
       </button>
@@ -857,6 +862,26 @@
       <input type="email" id="loginEmail" placeholder="Seu e-mail" style="margin-bottom:8px;" />
       <input type="password" id="loginPass" maxlength="40" placeholder="Sua senha (mín. 6 caracteres)" onkeydown="if(event.key==='Enter') doEmailAuth()" />
       <button id="btnAuth" class="btn-gold" style="margin-top:12px;" onclick="doEmailAuth()">Entrar</button>
+
+      <button class="btn-out" style="width:100%; margin-top:10px; border-color:var(--gold2); color:var(--gold2);" onclick="openMigrateModal(true)">
+        🔄 Já tinha conta antes? Vincular @apelido antigo
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL VINCULAR CONTA ANTIGA (@APELIDO + SENHA ANTIGA) -->
+  <div id="modalMigrate" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:1rem; color:var(--gold2);">🔄 Vincular Conta Antiga</strong>
+        <button class="icon-btn" onclick="closeModal('modalMigrate')">✕</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px; line-height:1.45;">
+        Informe seu <strong>@apelido</strong> e a <strong>senha antiga</strong> usados antes da atualização. Seus Taqqs, impulsionadores, posts, grupos e seguidores serão transferidos para o seu login atual.
+      </p>
+      <input type="text" id="migHandle" maxlength="25" placeholder="Seu @apelido antigo (ex: @daniel)" style="margin-bottom:8px;" />
+      <input type="password" id="migPass" maxlength="40" placeholder="Sua senha antiga" onkeydown="if(event.key==='Enter') verifyAndMigrateOldAccount()" />
+      <button id="btnMigSubmit" class="btn-gold" style="margin-top:12px;" onclick="verifyAndMigrateOldAccount()">Vincular Minha Conta Antiga</button>
     </div>
   </div>
 
@@ -1167,7 +1192,7 @@
     try { history.replaceState({ screen: "feed" }, "", "#feed"); } catch (e) {}
 
     window.addEventListener("popstate", (e) => {
-      const openModals = ["modalReport", "modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
+      const openModals = ["modalMigrate", "modalReport", "modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
       for (const mId of openModals) {
         const el = document.getElementById(mId);
         if (el && el.classList.contains("open")) {
@@ -1182,6 +1207,7 @@
 
     let user = null;
     let authMode = "login";
+    let pendingLegacyMigration = null;
     let notifEnabled = loadStore("taqq_notif_v1", true);
     let groupLastRead = loadStore("taqq_grp_read_v1", {});
     let allUsers = [];
@@ -1212,7 +1238,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
+      setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function toggleTheme() {
@@ -1223,7 +1249,7 @@
     }
 
     // =========================================================================
-    // AUTENTICAÇÃO SEGURA (FIREBASE AUTH)
+    // AUTENTICAÇÃO SEGURA + MIGRAÇÃO AUTOMÁTICA DE CONTA ANTIGA
     // =========================================================================
     function setAuthTab(mode) {
       authMode = mode;
@@ -1231,6 +1257,126 @@
       document.getElementById("tabAuthSignup").classList.toggle("active", mode === "signup");
       document.getElementById("signupHandleBox").style.display = mode === "signup" ? "block" : "none";
       document.getElementById("btnAuth").textContent = mode === "signup" ? "Criar Conta Protegida" : "Entrar";
+    }
+
+    function openMigrateModal(fromLogin) {
+      document.getElementById("migHandle").value = "";
+      document.getElementById("migPass").value = "";
+      openModal("modalMigrate");
+    }
+
+    async function findLegacyUserDoc(rawHandle) {
+      const clean = rawHandle.trim().replace(/^@+/, "");
+      if (!clean) return null;
+      const docIdLower = clean.toLowerCase();
+      const targetHandle = "@" + clean;
+
+      // 1. Busca pelo ID antigo (apelido em minúsculo)
+      const byId = await db.collection("users").doc(docIdLower).get();
+      if (byId.exists && !byId.data().uid) {
+        return { id: byId.id, data: byId.data() };
+      }
+
+      // 2. Busca por correspondência exata ou case-insensitive do campo handle sem uid
+      const allSnap = await db.collection("users").get();
+      for (const d of allSnap.docs) {
+        const data = d.data();
+        if (!data.uid && data.handle && data.handle.toLowerCase() === targetHandle.toLowerCase()) {
+          return { id: d.id, data };
+        }
+      }
+      return null;
+    }
+
+    async function applyLegacyMerge(legacyDocId, legacyData) {
+      if (!user || !db || !user.uid) return;
+
+      const oldHandle = legacyData.handle;
+      const ob = legacyData.boosters || {};
+      const nb = user.boosters || {};
+
+      user.handle = oldHandle;
+      user.avatar = legacyData.avatar || user.avatar || "";
+      user.taqqs = (legacyData.taqqs || 5) + Math.max(0, (user.taqqs || 5) - 5);
+      user.lastPost = Math.max(user.lastPost || 0, legacyData.lastPost || 0);
+      user.extra = Math.max(user.extra || 0, legacyData.extra || 0);
+      user.top10Day = legacyData.top10Day || user.top10Day || "";
+      user.following = [...new Set([...(legacyData.following || []), ...(user.following || [])])];
+      user.boosters = {
+        bronze: (ob.bronze || 0) + Math.max(0, (nb.bronze || 1) - 1),
+        prata: (ob.prata || 0) + (nb.prata || 0),
+        ouro: (ob.ouro || 0) + (nb.ouro || 0),
+        diamante: (ob.diamante || 0) + (nb.diamante || 0)
+      };
+
+      userAvatars[user.handle] = user.avatar;
+      await db.collection("users").doc(user.uid).set(user, { merge: true });
+
+      // Transfere posse dos posts antigos feitos com esse @apelido para o novo UID
+      try {
+        const oldPostsSnap = await db.collection("taqqs").where("author", "==", oldHandle).get();
+        for (const pDoc of oldPostsSnap.docs) {
+          if (!pDoc.data().uid) {
+            await pDoc.ref.update({ uid: user.uid });
+          }
+        }
+      } catch (e) { console.log("Posts antigos aguardarão regra de atualização:", e.message); }
+
+      // Remove o documento antigo para evitar duplicidade
+      try {
+        await db.collection("users").doc(legacyDocId).delete();
+      } catch (e) {
+        console.log("Doc antigo mantido até ajuste de regra:", e.message);
+      }
+
+      // Reconecta grupos com o @apelido restaurado
+      connectUserGroups();
+      render();
+    }
+
+    async function verifyAndMigrateOldAccount() {
+      if (!db) return toast("Sem conexão com o banco.");
+      const rawHandle = document.getElementById("migHandle").value.trim();
+      const passInput = document.getElementById("migPass").value;
+      if (!rawHandle) return toast("Digite o seu @apelido antigo.");
+
+      const btn = document.getElementById("btnMigSubmit");
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        const found = await findLegacyUserDoc(rawHandle);
+        if (!found) {
+          btn.disabled = false;
+          btn.textContent = "Vincular Minha Conta Antiga";
+          return toast("❌ Conta antiga não encontrada (ou já foi vinculada).");
+        }
+
+        const storedPass = found.data.pass || found.data.password || found.data.pin || "";
+        if (storedPass && String(storedPass) !== String(passInput)) {
+          btn.disabled = false;
+          btn.textContent = "Vincular Minha Conta Antiga";
+          return toast("❌ Senha antiga incorreta.");
+        }
+
+        closeModal("modalMigrate");
+
+        if (user && user.uid) {
+          await applyLegacyMerge(found.id, found.data);
+          toast(`🎉 Conta antiga ${found.data.handle} vinculada com sucesso!`);
+        } else {
+          pendingLegacyMigration = found;
+          document.getElementById("pendingMigHandle").textContent = found.data.handle;
+          document.getElementById("pendingMigrationBanner").style.display = "block";
+          toast(`✅ ${found.data.handle} localizado! Agora faça login abaixo para concluir.`);
+        }
+      } catch (e) {
+        console.error(e);
+        toast("Erro ao verificar conta antiga.");
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Vincular Minha Conta Antiga";
     }
 
     async function doGoogleAuth() {
@@ -1260,17 +1406,19 @@
       try {
         if (authMode === "signup") {
           const raw = document.getElementById("loginHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-          if (raw.length < 2) {
+          if (raw.length < 2 && !pendingLegacyMigration) {
             btn.disabled = false;
             btn.textContent = "Criar Conta Protegida";
             return toast("Escolha um @apelido válido (mín. 2 letras).");
           }
-          const handle = "@" + raw;
-          const dup = await db.collection("users").where("handle", "==", handle).limit(1).get();
-          if (!dup.empty) {
-            btn.disabled = false;
-            btn.textContent = "Criar Conta Protegida";
-            return toast(`O apelido ${handle} já está em uso! Escolha outro.`);
+          const handle = pendingLegacyMigration ? pendingLegacyMigration.data.handle : ("@" + raw);
+          if (!pendingLegacyMigration) {
+            const dup = await db.collection("users").where("handle", "==", handle).limit(1).get();
+            if (!dup.empty) {
+              btn.disabled = false;
+              btn.textContent = "Criar Conta Protegida";
+              return toast(`O apelido ${handle} já está em uso! Escolha outro.`);
+            }
           }
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const profile = {
@@ -1395,6 +1543,14 @@
                 createdAt: Date.now()
               };
               await ref.set(user);
+            }
+
+            if (pendingLegacyMigration) {
+              const mig = pendingLegacyMigration;
+              pendingLegacyMigration = null;
+              document.getElementById("pendingMigrationBanner").style.display = "none";
+              await applyLegacyMerge(mig.id, mig.data);
+              toast(`🎉 Conta antiga ${mig.data.handle} vinculada com sucesso!`);
             }
 
             document.getElementById("modalLogin").classList.remove("open");
@@ -2101,7 +2257,7 @@
         }
       } catch (e) {
         console.error(e);
-        toast("Erro ao excluir. Tente novamente.");
+        toast("Erro ao excluir. Verifique as regras do Firestore.");
       }
     }
 
