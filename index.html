@@ -140,17 +140,50 @@
     .card-top-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
     .author { display: flex; align-items: center; gap: 8px; }
     .avatar {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: var(--gold-grad);
       color: #0B0D14;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 1rem;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
+    .avatar-editable {
+      width: 44px;
+      height: 44px;
+      font-size: 1.35rem;
+      cursor: pointer;
+      position: relative;
+      border: 2px solid var(--gold1);
+    }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .avatar-opt {
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .avatar-opt.sel {
+      border-color: var(--gold2);
+      background: rgba(212, 175, 55, 0.2);
+    }
+    .avatar-opt span { font-size: 1.55rem; line-height: 1.2; }
+    .avatar-opt small { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
     .handle { font-weight: 700; font-size: 0.9rem; }
     .ptime { font-size: 0.7rem; color: var(--muted); }
     .rank { font-weight: 900; color: var(--gold2); min-width: 24px; }
@@ -466,7 +499,6 @@
     .notif-banner strong { display: block; font-size: 0.82rem; color: var(--gold2); }
     .notif-banner span { font-size: 0.76rem; color: var(--text); }
 
-    /* Barra inferior com 7 espaços (3 esquerda + Bola Central + 3 direita) */
     .nav {
       position: fixed;
       bottom: 0;
@@ -617,7 +649,7 @@
         <div id="topList"></div>
       </section>
 
-      <!-- SEGUINDO (PÁGINA EXCLUSIVA) -->
+      <!-- SEGUINDO -->
       <section id="scr-following" class="screen">
         <div class="panel">
           <strong style="display:block; font-size:0.95rem; color:var(--gold2); margin-bottom:8px;">⭐ Pessoas que você segue (<span id="followingTotal">0</span>)</strong>
@@ -678,7 +710,7 @@
         </div>
       </section>
 
-      <!-- GRUPOS (PÁGINA EXCLUSIVA) -->
+      <!-- GRUPOS -->
       <section id="scr-groups" class="screen">
         <div id="groupsPanel" class="panel">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -704,12 +736,15 @@
         </div>
 
         <div class="panel">
-          <div class="author" style="margin-bottom:12px;">
-            <div class="avatar" id="pAvatar">@</div>
-            <div>
-              <div id="pHandle" style="font-weight:800;">@visitante</div>
-              <small style="color:var(--muted);">Seguindo: <strong id="pFollowingCount">0</strong> · Conta protegida</small>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;">
+            <div class="author">
+              <div class="avatar avatar-editable" id="pAvatar" onclick="openAvatarModal()" title="Toque para trocar seu ícone">@</div>
+              <div>
+                <div id="pHandle" style="font-weight:800;">@visitante</div>
+                <small style="color:var(--muted);">Seguindo: <strong id="pFollowingCount">0</strong> · Conta protegida</small>
+              </div>
             </div>
+            <button class="btn-mini" style="border-color:var(--gold2); color:var(--gold2);" onclick="openAvatarModal()">✏️ Ícone</button>
           </div>
 
           <div class="setting-row">
@@ -755,6 +790,20 @@
       </button>
       <button class="nav-btn" id="n-profile" onclick="go('profile')"><span>👤</span><span>Perfil</span></button>
     </nav>
+  </div>
+
+  <!-- MODAL ESCOLHER ÍCONE DO PERFIL (FAUNA & FOLCLORE DO BRASIL) -->
+  <div id="modalAvatar" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:1rem; color:var(--gold2);">🇧🇷 Escolha seu Ícone</strong>
+        <button class="icon-btn" onclick="closeModal('modalAvatar')">✕</button>
+      </div>
+      <p style="font-size:0.76rem; color:var(--muted);">
+        Escolha um ícone da fauna ou folclore brasileiro, ou volte para a letra inicial do seu nome.
+      </p>
+      <div id="avatarOptionsGrid" class="avatar-grid"></div>
+    </div>
   </div>
 
   <!-- MODAL INSTRUÇÕES DO TAQQ -->
@@ -993,8 +1042,7 @@
     try { history.replaceState({ screen: "feed" }, "", "#feed"); } catch (e) {}
 
     window.addEventListener("popstate", (e) => {
-      // Se algum modal (exceto login) estiver aberto, fecha o modal primeiro
-      const openModals = ["modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
+      const openModals = ["modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
       for (const mId of openModals) {
         const el = document.getElementById(mId);
         if (el && el.classList.contains("open")) {
@@ -1020,6 +1068,7 @@
     let user = loadStore("taqq_auth_v4", null);
     let notifEnabled = loadStore("taqq_notif_v1", true);
     let groupLastRead = loadStore("taqq_grp_read_v1", {});
+    let userAvatars = {};
     let posts = [];
     let topTab = "users";
     let initialFeedLoaded = false;
@@ -1035,6 +1084,67 @@
     let activeGroupId = null;
     let activeGroupMsgUnsub = null;
     let inviteTargetHandle = "";
+
+    // =========================================================================
+    // ÍCONES DE PERFIL (10 FAUNA & FOLCLORE DO BRASIL + LETRA INICIAL)
+    // =========================================================================
+    const AVATAR_OPTIONS = [
+      { icon: "🐆", name: "Onça-pintada" },
+      { icon: "🦜", name: "Arara" },
+      { icon: "🦥", name: "Bicho-preguiça" },
+      { icon: "🐬", name: "Boto" },
+      { icon: "🐊", name: "Jacaré" },
+      { icon: "🐢", name: "Tartaruga" },
+      { icon: "🐒", name: "Mico" },
+      { icon: "🔥", name: "Boitatá" },
+      { icon: "🌪️", name: "Saci" },
+      { icon: "🌿", name: "Curupira" },
+      { icon: "", name: "Letra Inicial" }
+    ];
+
+    function getAvatar(handle) {
+      if (!handle) return "@";
+      if (user && user.handle === handle && user.avatar) return user.avatar;
+      if (userAvatars[handle]) return userAvatars[handle];
+      return handle.slice(1, 2).toUpperCase();
+    }
+
+    function openAvatarModal() {
+      if (!user) return document.getElementById("modalLogin").classList.add("open");
+      const cur = user.avatar || "";
+      const initial = user.handle.slice(1, 2).toUpperCase();
+      document.getElementById("avatarOptionsGrid").innerHTML = AVATAR_OPTIONS.map(opt => {
+        const display = opt.icon || initial;
+        const selected = cur === opt.icon ? "sel" : "";
+        return `
+          <button class="avatar-opt ${selected}" onclick="selectAvatar('${opt.icon}')">
+            <span>${display}</span>
+            <small>${opt.name}</small>
+          </button>`;
+      }).join("");
+      openModal("modalAvatar");
+    }
+
+    function selectAvatar(icon) {
+      if (!user) return;
+      user.avatar = icon;
+      userAvatars[user.handle] = icon;
+      saveUser();
+      closeModal("modalAvatar");
+      render();
+      toast(icon ? `Ícone alterado para ${icon}!` : "Ícone voltou para sua letra inicial!");
+    }
+
+    function connectUserAvatars() {
+      if (!db) return;
+      db.collection("users").onSnapshot(snap => {
+        snap.docs.forEach(doc => {
+          const d = doc.data();
+          if (d && d.handle) userAvatars[d.handle] = d.avatar || "";
+        });
+        render();
+      });
+    }
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -1179,13 +1289,14 @@
             btn.textContent = "Entrar / Criar Conta";
             return toast("❌ Senha incorreta para @" + raw + "!");
           }
-          user = { following: [], ...data };
+          user = { following: [], avatar: "", ...data };
           toast("🔓 Bem-vindo de volta, " + user.handle + "!");
         } else {
           user = {
             id: docId,
             handle: "@" + raw,
             passHash: pHash,
+            avatar: "",
             taqqs: 5,
             lastPost: 0,
             extra: 0,
@@ -1430,7 +1541,7 @@
                 return `
                   <div class="chat-msg ${isMine ? "mine" : ""}">
                     <div class="chat-head">
-                      <strong>${m.author}</strong>
+                      <strong>${getAvatar(m.author)} ${m.author}</strong>
                       <span>${fmtTime(m.ts)}</span>
                     </div>
                     <div>${String(m.text || "").replace(/</g, "&lt;")}</div>
@@ -1544,7 +1655,7 @@
           <div class="card-top">
             <div class="author">
               ${rank !== undefined ? `<span class="rank">#${rank + 1}</span>` : ""}
-              <div class="avatar">${p.author.slice(1, 2).toUpperCase()}</div>
+              <div class="avatar">${getAvatar(p.author)}</div>
               <div>
                 <div class="handle">${p.author}</div>
                 <div class="ptime">${fmtTime(p.ts)}</div>
@@ -1601,7 +1712,7 @@
         const flw = user.following || [];
         document.getElementById("hdrTaqqs").textContent = user.taqqs;
         document.getElementById("pHandle").textContent = user.handle;
-        document.getElementById("pAvatar").textContent = user.handle.slice(1, 2).toUpperCase();
+        document.getElementById("pAvatar").textContent = getAvatar(user.handle);
         document.getElementById("pFollowingCount").textContent = flw.length;
         document.getElementById("followingTotal").textContent = flw.length;
         document.getElementById("cBronze").textContent = user.boosters.bronze;
@@ -1609,12 +1720,11 @@
         document.getElementById("cOuro").textContent = user.boosters.ouro;
         document.getElementById("cDiam").textContent = user.boosters.diamante;
 
-        // Página Seguindo: lista de pessoas + posts delas
         document.getElementById("followingUsersList").innerHTML = flw.length
           ? flw.map(h => `
               <div class="grp-item">
                 <div class="author">
-                  <div class="avatar">${h.slice(1, 2).toUpperCase()}</div>
+                  <div class="avatar">${getAvatar(h)}</div>
                   <strong style="color:var(--text);">${h}</strong>
                 </div>
                 <div style="display:flex; gap:5px;">
@@ -2136,6 +2246,7 @@
     document.getElementById("toggleNotif").checked = notifEnabled;
     if (!user) document.getElementById("modalLogin").classList.add("open");
     else connectUserGroups();
+    connectUserAvatars();
     connectFeed();
     initTTT();
     initMem(12);
