@@ -789,8 +789,8 @@
 
           <div class="setting-row">
             <div>
-              <strong>🔔 Notificações (Taqqs e Grupos)</strong>
-              <small>Receba avisos e Push no celular sobre novos Taqqs e mensagens</small>
+              <strong>🔔 Notificações e Som Discreto</strong>
+              <small>Receba avisos sonoros no app e Push no celular sobre novos Taqqs e grupos</small>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggleNotif" onchange="toggleNotifications(this.checked)" />
@@ -1257,6 +1257,49 @@
     let pendingNotifGroupId = null;
     let notifTimer = null;
 
+    // =========================================================================
+    // SOM DISCRETO NATIVO (WEB AUDIO API — ZERO ARQUIVOS E ZERO PESO EXTRA)
+    // =========================================================================
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    ["pointerdown", "keydown"].forEach(evt => {
+      document.addEventListener(evt, unlockAudio, { once: true, passive: true });
+    });
+
+    function playSoftChime() {
+      if (!notifEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [659.25, 880]; // Mi5 -> Lá5 (toque suave de duas notas)
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.28);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.3);
+        });
+      } catch (e) {}
+    }
+
     let myGroups = [];
     let myInvites = [];
     let feedUnsub = null;
@@ -1508,7 +1551,6 @@
     async function registerPushToken() {
       if (!messaging || !user || !db || !("serviceWorker" in navigator)) return;
       try {
-        // Remove qualquer Service Worker antigo (sw.js) para evitar duplicidade
         const regs = await navigator.serviceWorker.getRegistrations();
         for (const r of regs) {
           if (r.active && r.active.scriptURL && r.active.scriptURL.endsWith("/sw.js")) {
@@ -1547,21 +1589,22 @@
       notifEnabled = checked;
       saveStore("taqq_notif_v1", notifEnabled);
       if (notifEnabled) {
+        playSoftChime();
         if ("Notification" in window) {
           try {
             const perm = await Notification.requestPermission();
             if (perm === "granted") {
               await registerPushToken();
-              toast("🔔 Notificações Push ativadas!");
+              toast("🔔 Notificações e som discreto ativados!");
             } else {
-              toast("🔔 Avisos internos ativados (libere permissão no navegador para Push).");
+              toast("🔔 Som e avisos no app ativados!");
             }
           } catch (e) { toast("🔔 Notificações ativadas!"); }
         } else {
-          toast("🔔 Avisos internos ativados! (No iPhone, instale na Tela de Início.)");
+          toast("🔔 Som e avisos no app ativados!");
         }
       } else {
-        toast("🔕 Notificações desativadas.");
+        toast("🔕 Notificações e som desativados.");
       }
     }
 
@@ -1882,7 +1925,6 @@
     function notifyUpdate(title, body, groupId = null, msgTs = 0) {
       if (!notifEnabled) return;
 
-      // Deduplicação: impede exibir duas vezes a mesma notificação
       const dedupKey = groupId && msgTs ? `${groupId}_${msgTs}` : `${title}_${body.slice(0, 30)}`;
       if (markNotifSeen(dedupKey)) return;
 
@@ -1894,11 +1936,12 @@
       clearTimeout(notifTimer);
       notifTimer = setTimeout(() => banner.classList.remove("show"), 5500);
 
+      playSoftChime();
+
       if (navigator.vibrate) {
         try { navigator.vibrate([120, 60, 120]); } catch (e) {}
       }
 
-      // Só cria Notification pelo JS da página se a aba estiver oculta E o FCM Push não estiver ativo
       const hasPush = !!(user && user.fcmToken && "serviceWorker" in navigator);
       if (document.visibilityState !== "visible" && !hasPush && "Notification" in window && Notification.permission === "granted") {
         try {
@@ -1976,7 +2019,6 @@
         renderGroups();
         updateUnreadBadges();
 
-        // Se o app foi aberto pelo clique em uma notificação, entra direto na aba Grupos e abre o grupo
         if (pendingOpenGroupId) {
           const target = myGroups.find(g => g.id === pendingOpenGroupId);
           if (target) {
