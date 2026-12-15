@@ -98,33 +98,36 @@
     main { flex: 1; padding: 14px; }
     .screen { display: none; }
     .screen.active { display: block; }
-    .tip-box {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, var(--card) 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.78rem;
-      line-height: 1.35;
+
+    /* 3 Botões Alinhados no Topo do Feed */
+    .feed-top-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .tip-box strong { color: var(--gold2); display: block; margin-bottom: 2px; font-size: 0.75rem; }
-    .banner {
+    .top-pill-btn {
       background: var(--card);
       border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      padding: 10px 6px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      text-align: center;
     }
-    .banner strong { display: block; font-size: 0.9rem; color: var(--gold2); }
-    .banner small { color: var(--muted); font-size: 0.76rem; }
+    .top-pill-btn .tp-ico { font-size: 1.05rem; line-height: 1; }
+    .top-pill-btn .tp-lbl { font-size: 0.72rem; font-weight: 800; color: var(--gold2); }
+    .top-pill-btn .tp-sub { font-size: 0.62rem; color: var(--muted); }
+    .top-pill-btn.timer-free {
+      border-color: var(--gold2);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, var(--card) 100%);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -366,7 +369,7 @@
       border-color: var(--bad);
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.22);
     }
-    .grp-item strong { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; color: var(--gold2); }
+    .grp-item strong { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; color: var(--gold2); flex-wrap: wrap; }
     .grp-item small { color: var(--muted); font-size: 0.72rem; }
     .unread-pill {
       display: inline-flex;
@@ -377,6 +380,18 @@
       font-size: 0.62rem;
       font-weight: 800;
       padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pub-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 1px 6px;
       border-radius: 999px;
       text-transform: uppercase;
     }
@@ -399,10 +414,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
     .badge-dot.show { display: flex; }
-    .ball-badge {
-      top: -2px;
-      right: -2px;
-    }
+    .ball-badge { top: -2px; right: -2px; }
 
     .grp-theme-box {
       background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, var(--elev) 100%);
@@ -413,7 +425,7 @@
       font-size: 0.84rem;
     }
     .chat-list {
-      max-height: 45vh;
+      max-height: 40vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -622,21 +634,26 @@
     <main>
       <!-- FEED -->
       <section id="scr-feed" class="screen active">
-        <div class="tip-box">
-          <div>
-            <strong>💡 Dica para sua tacada de hoje</strong>
-            <span id="dailyTipText">Vá direto ao ponto: em 280 caracteres, cada palavra conta.</span>
-          </div>
-          <button class="btn-out" onclick="nextTip()" title="Ver próxima dica">↻</button>
+        <div class="feed-top-bar">
+          <button class="top-pill-btn" onclick="openTipsModal()">
+            <span class="tp-ico">💡</span>
+            <span class="tp-lbl">Dicas</span>
+            <span class="tp-sub">Tacada do dia</span>
+          </button>
+
+          <button id="btnTimerPill" class="top-pill-btn timer-free" onclick="clickTimerPill()">
+            <span id="tpTimerIco" class="tp-ico">⛳</span>
+            <span id="tpTimerLbl" class="tp-lbl">Liberada</span>
+            <span id="tpTimerSub" class="tp-sub">Pronta p/ postar</span>
+          </button>
+
+          <button class="top-pill-btn" onclick="openSearchModal()">
+            <span class="tp-ico">🔍</span>
+            <span class="tp-lbl">Buscar</span>
+            <span class="tp-sub">Grupos &amp; Pessoas</span>
+          </button>
         </div>
 
-        <div class="banner">
-          <div>
-            <strong id="bnTitle">Sua tacada diária está livre!</strong>
-            <small id="bnSub">Toque na bola central para publicar em até 280 caracteres.</small>
-          </div>
-          <span id="bnTag" class="tag tag-ad">LIBERADA</span>
-        </div>
         <div id="feedList"><p style="text-align:center; color:var(--muted); padding:20px;">Carregando Taqqs em tempo real...</p></div>
       </section>
 
@@ -714,8 +731,11 @@
       <section id="scr-groups" class="screen">
         <div id="groupsPanel" class="panel">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <strong style="font-size:0.98rem; color:var(--gold2);">👥 Grupos Privados</strong>
-            <button class="btn-out" style="border-color:var(--gold2); color:var(--gold2);" onclick="openCreateGroup()">+ Criar Grupo</button>
+            <strong style="font-size:0.98rem; color:var(--gold2);">👥 Grupos</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-out" onclick="openSearchModal('groups')">🔍 Públicos</button>
+              <button class="btn-out" style="border-color:var(--gold2); color:var(--gold2);" onclick="openCreateGroup()">+ Criar</button>
+            </div>
           </div>
 
           <div id="groupInvitesBox"></div>
@@ -741,7 +761,10 @@
               <div class="avatar avatar-editable" id="pAvatar" onclick="openAvatarModal()" title="Toque para trocar seu ícone">@</div>
               <div>
                 <div id="pHandle" style="font-weight:800;">@visitante</div>
-                <small style="color:var(--muted);">Seguindo: <strong id="pFollowingCount">0</strong> · Conta protegida</small>
+                <small style="color:var(--muted);">
+                  Seguindo: <strong id="pFollowingCount" style="color:var(--text);">0</strong> ·
+                  Seguidores: <strong id="pFollowersCount" style="color:var(--gold2);">0</strong>
+                </small>
               </div>
             </div>
             <button class="btn-mini" style="border-color:var(--gold2); color:var(--gold2);" onclick="openAvatarModal()">✏️ Ícone</button>
@@ -792,6 +815,36 @@
     </nav>
   </div>
 
+  <!-- MODAL DICAS PARA A TACADA DO DIA -->
+  <div id="modalTips" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:1.05rem; color:var(--gold2);">💡 Dicas para sua Tacada do Dia</strong>
+        <button class="icon-btn" onclick="closeModal('modalTips')">✕</button>
+      </div>
+      <div id="tipsModalList"></div>
+      <button class="btn-gold" style="margin-top:8px;" onclick="closeModal('modalTips')">Fechar</button>
+    </div>
+  </div>
+
+  <!-- MODAL BUSCAR (GRUPOS PÚBLICOS & USUÁRIOS) -->
+  <div id="modalSearch" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:1.05rem; color:var(--gold2);">🔍 Buscar no Taqq</strong>
+        <button class="icon-btn" onclick="closeModal('modalSearch')">✕</button>
+      </div>
+
+      <div class="tabs" style="margin-bottom:10px;">
+        <button class="tab-btn active" id="sTabGroups" onclick="setSearchTab('groups')">👥 Grupos Públicos</button>
+        <button class="tab-btn" id="sTabUsers" onclick="setSearchTab('users')">👤 Usuários</button>
+      </div>
+
+      <input type="text" id="searchInput" placeholder="Digite para filtrar..." oninput="renderSearch()" style="margin-bottom:12px;" />
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
   <!-- MODAL ESCOLHER ÍCONE DO PERFIL (FAUNA & FOLCLORE DO BRASIL) -->
   <div id="modalAvatar" class="modal">
     <div class="modal-box">
@@ -816,7 +869,7 @@
 
       <div class="rule-card">
         <strong>⛳ 1 Tacada por dia (280 caracteres)</strong>
-        Todos os usuários têm direito a 1 publicação (Taqq) a cada 24 horas. Depois de postar, o botão central vira <strong>👥 Grupos</strong> para você ir direto às suas conversas privadas. Se quiser refazer sua tacada de hoje, basta clicar em <em>🗑️ Excluir</em> no seu post para liberar uma nova tacada imediatamente.
+        Todos os usuários têm direito a 1 publicação (Taqq) a cada 24 horas. Depois de postar, o botão central vira <strong>👥 Grupos</strong> para você ir direto às suas conversas. Se quiser refazer sua tacada de hoje, basta clicar em <em>🗑️ Excluir</em> no seu post.
       </div>
 
       <div class="rule-card">
@@ -826,24 +879,19 @@
 
       <div class="rule-card" style="border-color:var(--gold2);">
         <strong>🏆 Regra do Top 10 = 2 Taqqs por dia!</strong>
-        • Quando você entra no <strong>Top 10</strong> (ou fica em 1º lugar no dia), você ganha direito a <strong>+1 tacada extra</strong> (total de <strong>2 Taqqs por dia</strong>).<br/>
-        • Enquanto continuar entre os <strong>Top 10</strong>, todo dia você mantém o direito a <strong>2 Taqqs diários</strong>.<br/>
-        • Se <strong>cair fora do Top 10</strong>, você perde o direito às 2 tacadas e volta ao padrão de <strong>1 Taqq por dia</strong>.
+        • Quando você entra no <strong>Top 10</strong> (ou fica em 1º lugar no dia), ganha direito a <strong>2 Taqqs por dia</strong>.<br/>
+        • Enquanto continuar entre os <strong>Top 10</strong>, todo dia você mantém <strong>2 Taqqs diários</strong>.<br/>
+        • Se <strong>cair fora do Top 10</strong>, volta ao padrão de <strong>1 Taqq por dia</strong>.
       </div>
 
       <div class="rule-card">
-        <strong>⛳ Taqq &amp; 👎 Traqq</strong>
-        Toque em <strong>Taqq</strong> para curtir e somar +1 ponto ao post, ou em <strong>Traqq</strong> para retirar 1 ponto caso não goste da publicação.
+        <strong>👥 Grupos Privados e Públicos</strong>
+        Todo grupo nasce <strong>privado</strong> (precisa de convite para entrar). O criador pode ativar a chave <em>Tornar Público</em> dentro do grupo para que qualquer pessoa encontre na <strong>🔍 Busca</strong> e entre livremente. Taqqs dentro dos grupos não contam para o Top 10 público.
       </div>
 
       <div class="rule-card">
         <strong>🎮 Jogos e Impulsionadores</strong>
-        Jogue <strong>Jogo da Velha</strong> ou <strong>Memória</strong> (sozinho ou em Sala de 4 Dígitos em tempo real) para ganhar bordas de destaque (Bronze, Prata, Ouro e Diamante) que sobem o seu post no feed.
-      </div>
-
-      <div class="rule-card">
-        <strong>👥 Grupos Privados</strong>
-        Crie grupos fechados (ex.: amigos, trabalho) com um <em>Taqq Padrão (Tema)</em> e converse em tempo real. Os Taqqs dados dentro dos grupos são exclusivos da conversa e <strong>não contam</strong> para o Top 10 público.
+        Jogue <strong>Jogo da Velha</strong> ou <strong>Memória</strong> para ganhar bordas de destaque (Bronze, Prata, Ouro e Diamante) que sobem o seu post no feed.
       </div>
 
       <button class="btn-gold" style="margin-top:8px;" onclick="closeModal('modalRules')">Entendi!</button>
@@ -883,12 +931,15 @@
   <div id="modalCreateGroup" class="modal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong>👥 Criar Novo Grupo Privado</strong>
+        <strong>👥 Criar Novo Grupo</strong>
         <button class="icon-btn" onclick="closeModal('modalCreateGroup')">✕</button>
       </div>
+      <p style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;">
+        Todo grupo nasce <strong>privado</strong>. Você poderá torná-lo público depois dentro da sala do grupo.
+      </p>
       <input type="text" id="inGrpName" maxlength="35" placeholder="Nome do grupo (ex: Amigos da Rua, Trabalho)" style="margin-bottom:8px;" />
       <textarea id="inGrpTheme" rows="3" maxlength="280" placeholder="Taqq Padrão (Tema da conversa do grupo)..." style="margin-bottom:12px;"></textarea>
-      <button class="btn-gold" onclick="createGroup()">Criar Grupo</button>
+      <button class="btn-gold" onclick="createGroup()">Criar Grupo Privado</button>
     </div>
   </div>
 
@@ -919,6 +970,18 @@
         <button class="icon-btn" onclick="closeGroupChat()">✕</button>
       </div>
 
+      <!-- Chave Público/Privado (visível apenas para o criador do grupo) -->
+      <div id="grpPublicToggleRow" class="setting-row" style="display:none; padding:8px 10px; margin:8px 0;">
+        <div>
+          <strong id="grpPublicTitle" style="font-size:0.78rem;">🔒 Grupo Privado</strong>
+          <small id="grpPublicDesc" style="font-size:0.68rem;">Apenas convidados podem entrar</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleGrpPublic" onchange="toggleGroupPublic(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
       <div class="grp-theme-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <strong style="font-size:0.72rem; color:var(--gold2);">📌 TAQQ PADRÃO (TEMA)</strong>
@@ -928,7 +991,7 @@
       </div>
 
       <div style="font-size:0.68rem; color:var(--muted); text-align:center; margin-bottom:6px;">
-        Conversa privada · Taqqs aqui dentro não entram no Top 10 público
+        Taqqs aqui dentro não entram no Top 10 público
       </div>
 
       <div id="chatMessages" class="chat-list"></div>
@@ -1002,7 +1065,7 @@
     }
 
     // =========================================================================
-    // NAVEGAÇÃO COM SUPORTE AO BOTÃO/GESTO VOLTAR (SEM MINIMIZAR O APP)
+    // NAVEGAÇÃO COM SUPORTE AO BOTÃO/GESTO VOLTAR
     // =========================================================================
     let currentScreen = "feed";
 
@@ -1042,7 +1105,7 @@
     try { history.replaceState({ screen: "feed" }, "", "#feed"); } catch (e) {}
 
     window.addEventListener("popstate", (e) => {
-      const openModals = ["modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
+      const openModals = ["modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
       for (const mId of openModals) {
         const el = document.getElementById(mId);
         if (el && el.classList.contains("open")) {
@@ -1068,9 +1131,12 @@
     let user = loadStore("taqq_auth_v4", null);
     let notifEnabled = loadStore("taqq_notif_v1", true);
     let groupLastRead = loadStore("taqq_grp_read_v1", {});
+    let allUsers = [];
     let userAvatars = {};
+    let publicGroups = [];
     let posts = [];
     let topTab = "users";
+    let searchTab = "groups";
     let initialFeedLoaded = false;
     let initialGroupsLoaded = false;
     let groupLastTs = {};
@@ -1084,6 +1150,116 @@
     let activeGroupId = null;
     let activeGroupMsgUnsub = null;
     let inviteTargetHandle = "";
+
+    // =========================================================================
+    // DICAS DIÁRIAS DE ENGAJAMENTO
+    // =========================================================================
+    const TIPS = [
+      { t: "🎯 Vá direto ao ponto", d: "Em 280 caracteres, clareza e objetividade prendem a atenção logo na primeira linha." },
+      { t: "💬 Provoque conversa", d: "Faça uma pergunta direta ou dê uma opinião sincera — isso gera mais Taqqs e reposts." },
+      { t: "✨ Histórias reais conectam", d: "Bastidores do seu dia, experiências próprias e humor leve engajam muito mais." },
+      { t: "⏱️ Aproveite o timing", d: "Comentar assuntos quentes de hoje aumenta muito a chance de entrar no Top 10." },
+      { t: "🔍 Revise antes de lançar", d: "Você tem 1 tacada a cada 24h (ou 2 no Top 10) — releia e use 1 ou 2 emojis para dar ritmo." }
+    ];
+
+    function openTipsModal() {
+      document.getElementById("tipsModalList").innerHTML = TIPS.map(x => `
+        <div class="rule-card">
+          <strong>${x.t}</strong>
+          ${x.d}
+        </div>
+      `).join("");
+      openModal("modalTips");
+    }
+
+    function clickTimerPill() {
+      if (!user) return document.getElementById("modalLogin").classList.add("open");
+      if (canPost()) {
+        openCompose();
+      } else {
+        const hrs = Math.max(1, Math.ceil((86400000 - (Date.now() - user.lastPost)) / 3600000));
+        toast(`⏳ Faltam ~${hrs}h para sua próxima tacada (ou entre no Top 10 para ter 2/dia).`);
+      }
+    }
+
+    // =========================================================================
+    // BUSCA DE GRUPOS PÚBLICOS & USUÁRIOS
+    // =========================================================================
+    function openSearchModal(tab = "groups") {
+      searchTab = tab;
+      document.getElementById("searchInput").value = "";
+      setSearchTab(tab);
+      openModal("modalSearch");
+    }
+
+    function setSearchTab(t) {
+      searchTab = t;
+      document.getElementById("sTabGroups").classList.toggle("active", t === "groups");
+      document.getElementById("sTabUsers").classList.toggle("active", t === "users");
+      document.getElementById("searchInput").placeholder = t === "groups" ? "Buscar grupo público pelo nome..." : "Buscar usuário pelo @apelido...";
+      renderSearch();
+    }
+
+    function renderSearch() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const box = document.getElementById("searchResults");
+
+      if (searchTab === "groups") {
+        const list = publicGroups.filter(g => !q || String(g.name || "").toLowerCase().includes(q) || String(g.theme || "").toLowerCase().includes(q));
+        box.innerHTML = list.length
+          ? list.map(g => {
+              const isMember = user && (g.members || []).includes(user.handle);
+              return `
+                <div class="grp-item">
+                  <div>
+                    <strong>${String(g.name || "").replace(/</g, "&lt;")} <span class="pub-pill">Público</span></strong>
+                    <small>Criado por ${g.owner} · ${(g.members || []).length} membro(s)</small>
+                  </div>
+                  ${isMember
+                    ? `<button class="btn-out" onclick="closeModal('modalSearch'); openGroupChat('${g.id}')">💬 Abrir</button>`
+                    : `<button class="btn-mini following" onclick="joinPublicGroup('${g.id}')">+ Entrar</button>`}
+                </div>`;
+            }).join("")
+          : `<p style="text-align:center; color:var(--muted); font-size:0.82rem; padding:16px;">Nenhum grupo público encontrado ainda.</p>`;
+      } else {
+        const list = allUsers.filter(u => (!user || u.handle !== user.handle) && (!q || String(u.handle || "").toLowerCase().includes(q)));
+        box.innerHTML = list.length
+          ? list.map(u => {
+              const isFlw = user && (user.following || []).includes(u.handle);
+              return `
+                <div class="grp-item">
+                  <div class="author">
+                    <div class="avatar">${getAvatar(u.handle)}</div>
+                    <strong style="color:var(--text);">${u.handle}</strong>
+                  </div>
+                  <div style="display:flex; gap:5px;">
+                    <button class="btn-mini ${isFlw ? "following" : ""}" onclick="toggleFollow('${u.handle}'); renderSearch();">${isFlw ? "✓ Seguindo" : "+ Seguir"}</button>
+                    <button class="btn-mini" onclick="closeModal('modalSearch'); openInviteModal('${u.handle}')">👥 Grupo</button>
+                  </div>
+                </div>`;
+            }).join("")
+          : `<p style="text-align:center; color:var(--muted); font-size:0.82rem; padding:16px;">Nenhum usuário encontrado.</p>`;
+      }
+    }
+
+    async function joinPublicGroup(grpId) {
+      if (!user || !db) return document.getElementById("modalLogin").classList.add("open");
+      const g = publicGroups.find(x => x.id === grpId);
+      if (!g) return;
+      const members = [...new Set([...(g.members || []), user.handle])];
+      await db.collection("groups").doc(grpId).update({ members });
+      toast(`✅ Você entrou no grupo público ${g.name}!`);
+      closeModal("modalSearch");
+      setTimeout(() => openGroupChat(grpId), 200);
+    }
+
+    function connectPublicGroups() {
+      if (!db) return;
+      db.collection("groups").where("isPublic", "==", true).onSnapshot(snap => {
+        publicGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (document.getElementById("modalSearch").classList.contains("open")) renderSearch();
+      });
+    }
 
     // =========================================================================
     // ÍCONES DE PERFIL (10 FAUNA & FOLCLORE DO BRASIL + LETRA INICIAL)
@@ -1135,14 +1311,16 @@
       toast(icon ? `Ícone alterado para ${icon}!` : "Ícone voltou para sua letra inicial!");
     }
 
-    function connectUserAvatars() {
+    function connectUsersDirectory() {
       if (!db) return;
       db.collection("users").onSnapshot(snap => {
-        snap.docs.forEach(doc => {
-          const d = doc.data();
+        allUsers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        userAvatars = {};
+        allUsers.forEach(d => {
           if (d && d.handle) userAvatars[d.handle] = d.avatar || "";
         });
         render();
+        if (document.getElementById("modalSearch").classList.contains("open")) renderSearch();
       });
     }
 
@@ -1201,12 +1379,10 @@
           try {
             const perm = await Notification.requestPermission();
             if (perm === "granted") toast("🔔 Notificações do sistema ativadas!");
-            else toast("🔔 Avisos internos ativados (ative permissões no celular para barra superior).");
-          } catch (e) {
-            toast("🔔 Notificações ativadas!");
-          }
+            else toast("🔔 Avisos internos ativados.");
+          } catch (e) { toast("🔔 Notificações ativadas!"); }
         } else {
-          toast("🔔 Avisos internos ativados! (No iPhone, instale o app na Tela de Início.)");
+          toast("🔔 Avisos internos ativados!");
         }
       } else {
         toast("🔕 Notificações desativadas.");
@@ -1230,9 +1406,7 @@
       if ("Notification" in window && Notification.permission === "granted") {
         try {
           const n = new Notification(title, {
-            body,
-            icon: "icon.svg",
-            badge: "icon.svg",
+            body, icon: "icon.svg", badge: "icon.svg",
             tag: groupId ? "taqq_grp_" + groupId : "taqq_upd"
           });
           n.onclick = () => {
@@ -1386,6 +1560,7 @@
           if (cur) {
             document.getElementById("chatGrpTheme").textContent = cur.theme || "Sem tema definido.";
             document.getElementById("chatGrpMembers").textContent = `👥 ${(cur.members || []).length} membro(s): ${(cur.members || []).join(", ")}`;
+            syncGroupPublicUI(cur);
           }
         }
       });
@@ -1399,6 +1574,19 @@
         renderGroups();
         updateUnreadBadges();
       });
+    }
+
+    function syncGroupPublicUI(g) {
+      const isPub = !!g.isPublic;
+      document.getElementById("toggleGrpPublic").checked = isPub;
+      document.getElementById("grpPublicTitle").textContent = isPub ? "🌐 Grupo Público" : "🔒 Grupo Privado";
+      document.getElementById("grpPublicDesc").textContent = isPub ? "Qualquer pessoa pode achar na busca e entrar" : "Apenas convidados com autorização entram";
+    }
+
+    async function toggleGroupPublic(checked) {
+      if (!activeGroupId || !db) return;
+      await db.collection("groups").doc(activeGroupId).update({ isPublic: checked });
+      toast(checked ? "🌐 Grupo agora é PÚBLICO (aparece na busca)!" : "🔒 Grupo agora é PRIVADO!");
     }
 
     function renderGroups() {
@@ -1435,6 +1623,7 @@
             <div>
               <strong>
                 ${String(g.name || "").replace(/</g, "&lt;")}
+                ${g.isPublic ? `<span class="pub-pill">Público</span>` : ""}
                 ${unread ? `<span class="unread-pill">● Nova</span>` : ""}
               </strong>
               <small>${sub}</small>
@@ -1468,6 +1657,7 @@
         name: name.slice(0, 35),
         theme: (theme || "Bem-vindos ao grupo!").slice(0, 280),
         owner: user.handle,
+        isPublic: false,
         members: [user.handle],
         invites: [],
         lastMsgTs: 0,
@@ -1476,7 +1666,7 @@
         ts: Date.now()
       });
       closeModal("modalCreateGroup");
-      toast("✅ Grupo criado! Agora você pode convidar amigos.");
+      toast("✅ Grupo privado criado!");
     }
 
     function openInviteModal(targetHandle) {
@@ -1524,7 +1714,10 @@
       document.getElementById("chatGrpName").textContent = g.name;
       document.getElementById("chatGrpTheme").textContent = g.theme || "Sem tema definido.";
       document.getElementById("chatGrpMembers").textContent = `👥 ${(g.members || []).length} membro(s): ${(g.members || []).join(", ")}`;
-      document.getElementById("btnEditTheme").style.display = g.owner === user.handle ? "inline-block" : "none";
+      const isOwner = g.owner === user.handle;
+      document.getElementById("btnEditTheme").style.display = isOwner ? "inline-block" : "none";
+      document.getElementById("grpPublicToggleRow").style.display = isOwner ? "flex" : "none";
+      if (isOwner) syncGroupPublicUI(g);
       openModal("modalGroupChat");
 
       if (activeGroupMsgUnsub) activeGroupMsgUnsub();
@@ -1710,10 +1903,13 @@
       if (user) {
         checkTop10Bonus();
         const flw = user.following || [];
+        const followersCount = allUsers.filter(u => (u.following || []).includes(user.handle)).length;
+
         document.getElementById("hdrTaqqs").textContent = user.taqqs;
         document.getElementById("pHandle").textContent = user.handle;
         document.getElementById("pAvatar").textContent = getAvatar(user.handle);
         document.getElementById("pFollowingCount").textContent = flw.length;
+        document.getElementById("pFollowersCount").textContent = followersCount;
         document.getElementById("followingTotal").textContent = flw.length;
         document.getElementById("cBronze").textContent = user.boosters.bronze;
         document.getElementById("cPrata").textContent = user.boosters.prata;
@@ -1733,7 +1929,7 @@
                 </div>
               </div>
             `).join("")
-          : `<small style="color:var(--muted);">Você ainda não segue ninguém. Toque em "+ Seguir" nos posts do Feed!</small>`;
+          : `<small style="color:var(--muted);">Você ainda não segue ninguém. Toque em "+ Seguir" no Feed ou em Buscar!</small>`;
 
         const flwPosts = posts.filter(p => flw.includes(p.author));
         document.getElementById("followingPostsList").innerHTML = flwPosts.length
@@ -1741,21 +1937,24 @@
           : `<p style="text-align:center; color:var(--muted); font-size:0.84rem; padding:16px;">Nenhum Taqq recente das pessoas que você segue.</p>`;
 
         const ball = document.getElementById("ballBtn");
+        const pill = document.getElementById("btnTimerPill");
         if (canPost()) {
           ball.classList.remove("explore");
           document.getElementById("ballIco").textContent = "⛳";
           document.getElementById("ballTxt").textContent = "Taqq";
-          document.getElementById("bnTitle").textContent = user.extra > 0 ? "🏆 Top 10 ativo: Tacada Extra liberada!" : "Sua tacada diária está livre!";
-          document.getElementById("bnSub").textContent = "Toque na bola central para publicar em até 280 caracteres.";
-          document.getElementById("bnTag").textContent = "LIBERADA";
+          pill.classList.add("timer-free");
+          document.getElementById("tpTimerIco").textContent = "⛳";
+          document.getElementById("tpTimerLbl").textContent = user.extra > 0 ? "Extra Top 10" : "Liberada";
+          document.getElementById("tpTimerSub").textContent = "Toque p/ postar";
         } else {
           ball.classList.add("explore");
           document.getElementById("ballIco").textContent = "👥";
           document.getElementById("ballTxt").textContent = "Grupos";
           const hrs = Math.max(1, Math.ceil((86400000 - (Date.now() - user.lastPost)) / 3600000));
-          document.getElementById("bnTitle").textContent = "Tacada enviada! Converse nos seus Grupos.";
-          document.getElementById("bnSub").textContent = `Próxima tacada em ~${hrs}h (ou entre no Top 10 para ter 2/dia).`;
-          document.getElementById("bnTag").textContent = hrs + "H";
+          pill.classList.remove("timer-free");
+          document.getElementById("tpTimerIco").textContent = "⏳";
+          document.getElementById("tpTimerLbl").textContent = `Faltam ${hrs}h`;
+          document.getElementById("tpTimerSub").textContent = "Próx. tacada";
         }
         updateUnreadBadges();
       }
@@ -1842,11 +2041,8 @@
 
     function clickBall() {
       if (!user) return document.getElementById("modalLogin").classList.add("open");
-      if (canPost()) {
-        openCompose();
-      } else {
-        go("groups");
-      }
+      if (canPost()) openCompose();
+      else go("groups");
     }
 
     function openCompose() {
@@ -2225,28 +2421,14 @@
       });
     }
 
-    const TIPS = [
-      "Vá direto ao ponto: em 280 caracteres, clareza e objetividade prendem a atenção.",
-      "Faça uma pergunta ou dê uma opinião sincera — isso gera mais Taqqs e reposts.",
-      "Histórias reais, bastidores do seu dia e humor leve conectam muito mais.",
-      "Aproveite assuntos quentes de hoje: bom timing aumenta a chance de entrar no Top 10.",
-      "Releia antes de lançar: você só tem 1 tacada a cada 24h — faça valer!",
-      "Use 1 ou 2 emojis para dar ritmo visual sem poluir o texto."
-    ];
-    let tipIdx = Math.floor(Math.random() * TIPS.length);
-    function nextTip() {
-      tipIdx = (tipIdx + 1) % TIPS.length;
-      document.getElementById("dailyTipText").textContent = TIPS[tipIdx];
-    }
-    document.getElementById("dailyTipText").textContent = TIPS[tipIdx];
-
     const savedTheme = loadStore("taqq_theme", "dark");
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.getElementById("btnTheme").textContent = savedTheme === "dark" ? "☀️" : "🌙";
     document.getElementById("toggleNotif").checked = notifEnabled;
     if (!user) document.getElementById("modalLogin").classList.add("open");
     else connectUserGroups();
-    connectUserAvatars();
+    connectUsersDirectory();
+    connectPublicGroups();
     connectFeed();
     initTTT();
     initMem(12);
