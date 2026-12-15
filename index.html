@@ -522,6 +522,7 @@
       justify-content: space-between;
       gap: 10px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
     }
     .notif-banner.show { display: flex; }
     .notif-banner strong { display: block; font-size: 0.82rem; color: var(--gold2); }
@@ -1102,7 +1103,7 @@
       <strong id="notifTitle">🔔 Novo Taqq!</strong>
       <span id="notifBody"></span>
     </div>
-    <button class="btn-out" style="padding:4px 8px;">Ver</button>
+    <button class="btn-out" style="padding:4px 8px;">Abrir</button>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1152,6 +1153,37 @@
     }
 
     // =========================================================================
+    // DEEP LINK DIRETO PARA O GRUPO (AO CLICAR NA NOTIFICAÇÃO)
+    // =========================================================================
+    const initialParams = new URLSearchParams(window.location.search);
+    let pendingOpenGroupId = initialParams.get("openGroup") || null;
+    if (pendingOpenGroupId) {
+      try {
+        history.replaceState({ screen: "groups" }, "", window.location.pathname + "#groups");
+      } catch (e) {}
+    }
+
+    function openGroupDirectly(grpId) {
+      if (!grpId) return;
+      pendingOpenGroupId = grpId;
+      if (!user) return;
+      go("groups");
+      const found = myGroups.find(g => g.id === grpId);
+      if (found) {
+        pendingOpenGroupId = null;
+        openGroupChat(grpId);
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "OPEN_GROUP" && event.data.groupId) {
+          openGroupDirectly(event.data.groupId);
+        }
+      });
+    }
+
+    // =========================================================================
     // NAVEGAÇÃO COM SUPORTE AO BOTÃO/GESTO VOLTAR
     // =========================================================================
     let currentScreen = "feed";
@@ -1189,7 +1221,9 @@
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
-    try { history.replaceState({ screen: "feed" }, "", "#feed"); } catch (e) {}
+    if (!pendingOpenGroupId) {
+      try { history.replaceState({ screen: "feed" }, "", "#feed"); } catch (e) {}
+    }
 
     window.addEventListener("popstate", (e) => {
       const openModals = ["modalMigrate", "modalReport", "modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
@@ -1210,6 +1244,7 @@
     let pendingLegacyMigration = null;
     let notifEnabled = loadStore("taqq_notif_v1", true);
     let groupLastRead = loadStore("taqq_grp_read_v1", {});
+    let shownNotifKeys = new Set(loadStore("taqq_shown_notifs_v1", []));
     let allUsers = [];
     let userAvatars = {};
     let publicGroups = [];
@@ -1233,6 +1268,16 @@
     let activeGroupMsgUnsub = null;
     let inviteTargetHandle = "";
     let reportTargetPost = null;
+
+    function markNotifSeen(key) {
+      if (!key) return false;
+      if (shownNotifKeys.has(key)) return true;
+      shownNotifKeys.add(key);
+      const arr = [...shownNotifKeys].slice(-80);
+      shownNotifKeys = new Set(arr);
+      saveStore("taqq_shown_notifs_v1", arr);
+      return false;
+    }
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -1271,13 +1316,11 @@
       const docIdLower = clean.toLowerCase();
       const targetHandle = "@" + clean;
 
-      // 1. Busca pelo ID antigo (apelido em minúsculo)
       const byId = await db.collection("users").doc(docIdLower).get();
       if (byId.exists && !byId.data().uid) {
         return { id: byId.id, data: byId.data() };
       }
 
-      // 2. Busca por correspondência exata ou case-insensitive do campo handle sem uid
       const allSnap = await db.collection("users").get();
       for (const d of allSnap.docs) {
         const data = d.data();
@@ -1312,7 +1355,6 @@
       userAvatars[user.handle] = user.avatar;
       await db.collection("users").doc(user.uid).set(user, { merge: true });
 
-      // Transfere posse dos posts antigos feitos com esse @apelido para o novo UID
       try {
         const oldPostsSnap = await db.collection("taqqs").where("author", "==", oldHandle).get();
         for (const pDoc of oldPostsSnap.docs) {
@@ -1322,14 +1364,12 @@
         }
       } catch (e) { console.log("Posts antigos aguardarão regra de atualização:", e.message); }
 
-      // Remove o documento antigo para evitar duplicidade
       try {
         await db.collection("users").doc(legacyDocId).delete();
       } catch (e) {
         console.log("Doc antigo mantido até ajuste de regra:", e.message);
       }
 
-      // Reconecta grupos com o @apelido restaurado
       connectUserGroups();
       render();
     }
@@ -1463,11 +1503,19 @@
     }
 
     // =========================================================================
-    // PUSH NOTIFICATIONS (VAPID + SERVICE WORKER)
+    // PUSH NOTIFICATIONS (VAPID + SERVICE WORKER ÚNICO)
     // =========================================================================
     async function registerPushToken() {
       if (!messaging || !user || !db || !("serviceWorker" in navigator)) return;
       try {
+        // Remove qualquer Service Worker antigo (sw.js) para evitar duplicidade
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const r of regs) {
+          if (r.active && r.active.scriptURL && r.active.scriptURL.endsWith("/sw.js")) {
+            await r.unregister();
+          }
+        }
+
         const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
         await navigator.serviceWorker.ready;
         const token = await messaging.getToken({
@@ -1485,9 +1533,13 @@
 
     if (messaging) {
       messaging.onMessage((payload) => {
-        const title = (payload.notification && payload.notification.title) || "⛳ Novidade no Taqq";
-        const body = (payload.notification && payload.notification.body) || "";
-        notifyUpdate(title, body);
+        const data = payload.data || {};
+        const groupId = data.groupId || null;
+        const msgTs = Number(data.ts || 0);
+        if (groupId && activeGroupId === groupId) return;
+        const title = (payload.notification && payload.notification.title) || data.title || "⛳ Novidade no Taqq";
+        const body = (payload.notification && payload.notification.body) || data.body || "";
+        notifyUpdate(title, body, groupId, msgTs);
       });
     }
 
@@ -1827,29 +1879,39 @@
       }
     }
 
-    function notifyUpdate(title, body, groupId = null) {
+    function notifyUpdate(title, body, groupId = null, msgTs = 0) {
       if (!notifEnabled) return;
+
+      // Deduplicação: impede exibir duas vezes a mesma notificação
+      const dedupKey = groupId && msgTs ? `${groupId}_${msgTs}` : `${title}_${body.slice(0, 30)}`;
+      if (markNotifSeen(dedupKey)) return;
+
       pendingNotifGroupId = groupId;
       const banner = document.getElementById("notifBanner");
       document.getElementById("notifTitle").textContent = title;
       document.getElementById("notifBody").textContent = body.length > 75 ? body.slice(0, 75) + "..." : body;
       banner.classList.add("show");
       clearTimeout(notifTimer);
-      notifTimer = setTimeout(() => banner.classList.remove("show"), 5000);
+      notifTimer = setTimeout(() => banner.classList.remove("show"), 5500);
 
       if (navigator.vibrate) {
         try { navigator.vibrate([120, 60, 120]); } catch (e) {}
       }
 
-      if ("Notification" in window && Notification.permission === "granted") {
+      // Só cria Notification pelo JS da página se a aba estiver oculta E o FCM Push não estiver ativo
+      const hasPush = !!(user && user.fcmToken && "serviceWorker" in navigator);
+      if (document.visibilityState !== "visible" && !hasPush && "Notification" in window && Notification.permission === "granted") {
         try {
           const n = new Notification(title, {
-            body, icon: "icon.svg", badge: "icon.svg",
-            tag: groupId ? "taqq_grp_" + groupId : "taqq_upd"
+            body,
+            icon: "icon.svg",
+            badge: "icon.svg",
+            tag: groupId ? "taqq_grp_" + groupId : "taqq_upd",
+            renotify: true
           });
           n.onclick = () => {
             window.focus();
-            if (groupId) openGroupChat(groupId);
+            if (groupId) openGroupDirectly(groupId);
             else go("feed");
             n.close();
           };
@@ -1862,7 +1924,7 @@
       if (pendingNotifGroupId) {
         const gId = pendingNotifGroupId;
         pendingNotifGroupId = null;
-        openGroupChat(gId);
+        openGroupDirectly(gId);
       } else {
         go("feed");
       }
@@ -1898,7 +1960,7 @@
             const prevTs = groupLastTs[g.id] || 0;
             const curTs = g.lastMsgTs || 0;
             if (curTs > prevTs && g.lastMsgAuthor && g.lastMsgAuthor !== user.handle && activeGroupId !== g.id) {
-              notifyUpdate(`💬 ${g.name}`, `${g.lastMsgAuthor}: ${g.lastMsgText || "Nova mensagem"}`, g.id);
+              notifyUpdate(`💬 ${g.name}`, `${g.lastMsgAuthor}: ${g.lastMsgText || "Nova mensagem"}`, g.id, curTs);
             }
           });
         }
@@ -1914,6 +1976,17 @@
         renderGroups();
         updateUnreadBadges();
 
+        // Se o app foi aberto pelo clique em uma notificação, entra direto na aba Grupos e abre o grupo
+        if (pendingOpenGroupId) {
+          const target = myGroups.find(g => g.id === pendingOpenGroupId);
+          if (target) {
+            const targetId = pendingOpenGroupId;
+            pendingOpenGroupId = null;
+            go("groups");
+            openGroupChat(targetId);
+          }
+        }
+
         if (activeGroupId) {
           const cur = myGroups.find(g => g.id === activeGroupId);
           if (cur) {
@@ -1928,7 +2001,7 @@
         const prevCount = myInvites.length;
         myInvites = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (myInvites.length > prevCount && initialFeedLoaded) {
-          notifyUpdate("👥 Novo convite de grupo!", "Abra a aba Grupos para aceitar ou recusar.");
+          notifyUpdate("👥 Novo convite de grupo!", "Abra a aba Grupos para aceitar ou recusar.", null, Date.now());
         }
         renderGroups();
         updateUnreadBadges();
@@ -2348,9 +2421,9 @@
           snap.docChanges().forEach(change => {
             const d = change.doc.data();
             if (change.type === "added" && (!user || d.author !== user.handle)) {
-              notifyUpdate(`🔔 Novo Taqq de ${d.author}`, d.text || "Nova publicação no feed!");
+              notifyUpdate(`🔔 Novo Taqq de ${d.author}`, d.text || "Nova publicação no feed!", null, d.ts || Date.now());
             } else if (change.type === "modified" && user && d.author === user.handle) {
-              notifyUpdate("⚡ Atualização no seu Taqq!", `Seu post agora está com ${d.likes || 0} Taqq(s).`);
+              notifyUpdate("⚡ Atualização no seu Taqq!", `Seu post agora está com ${d.likes || 0} Taqq(s).`, null, Date.now());
             }
           });
         }
