@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="theme-color" content="#0B0D14" />
+  <meta name="theme-color" content="#090C14" />
   <meta name="description" content="Taqq — Uma tacada por dia em até 280 caracteres." />
   <title>Taqq</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -19,43 +19,73 @@
 
   <style>
     :root {
-      --bg: #0B0D14;
-      --card: #131724;
-      --elev: #1B2133;
-      --glass: rgba(11, 13, 20, 0.94);
-      --text: #F5F2EB;
-      --muted: #9AA3B8;
-      --border: rgba(212, 175, 55, 0.2);
-      --gold1: #F3D078;
+      --bg: #080B12;
+      --bg-mesh:
+        radial-gradient(circle at 12% 14%, rgba(212, 175, 55, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 24%, rgba(99, 102, 241, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 75% 78%, rgba(212, 175, 55, 0.12) 0%, transparent 46%),
+        radial-gradient(circle at 18% 88%, rgba(56, 189, 248, 0.1) 0%, transparent 42%);
+      --card: rgba(20, 25, 39, 0.56);
+      --card-solid: #141927;
+      --elev: rgba(255, 255, 255, 0.06);
+      --elev-strong: rgba(255, 255, 255, 0.1);
+      --glass: rgba(12, 15, 24, 0.68);
+      --modal-glass: rgba(22, 27, 41, 0.78);
+      --text: #F6F3EC;
+      --muted: #A4AEC4;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-gold: rgba(212, 175, 55, 0.36);
+      --spec: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+      --gold1: #F6DC8C;
       --gold2: #D4AF37;
-      --gold-grad: linear-gradient(135deg, #F3D078 0%, #D4AF37 55%, #996515 100%);
+      --gold-grad: linear-gradient(135deg, #F6DC8C 0%, #D4AF37 55%, #A6751B 100%);
       --explore-grad: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
       --ok: #10B981;
-      --bad: #EF4444;
-      --chat-bg: #090C12;
-      --bubble-mine: #2B2412;
-      --bubble-mine-border: rgba(212, 175, 55, 0.45);
-      --bubble-other: #182032;
-      --bubble-other-border: rgba(56, 189, 248, 0.28);
+      --bad: #F87171;
+      --chat-bg: #080B12;
+      --bubble-mine: rgba(212, 175, 55, 0.18);
+      --bubble-mine-border: rgba(212, 175, 55, 0.44);
+      --bubble-other: rgba(26, 34, 52, 0.68);
+      --bubble-other-border: rgba(255, 255, 255, 0.13);
     }
+
     [data-theme="light"] {
-      --bg: #F7F5F0;
-      --card: #FFFFFF;
-      --elev: #EFECE4;
-      --glass: rgba(247, 245, 240, 0.95);
-      --text: #141824;
-      --muted: #5C6478;
-      --border: rgba(153, 101, 21, 0.22);
-      --chat-bg: #ECE7DC;
-      --bubble-mine: #FEF3C7;
-      --bubble-mine-border: rgba(212, 175, 55, 0.55);
-      --bubble-other: #FFFFFF;
-      --bubble-other-border: rgba(59, 130, 246, 0.25);
+      --bg: #F3EFE6;
+      --bg-mesh:
+        radial-gradient(circle at 14% 12%, rgba(212, 175, 55, 0.22) 0%, transparent 44%),
+        radial-gradient(circle at 86% 22%, rgba(255, 255, 255, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 78% 76%, rgba(212, 175, 55, 0.18) 0%, transparent 46%),
+        radial-gradient(circle at 15% 86%, rgba(243, 208, 120, 0.2) 0%, transparent 45%);
+      --card: rgba(255, 255, 255, 0.62);
+      --card-solid: #FFFFFF;
+      --elev: rgba(255, 255, 255, 0.68);
+      --elev-strong: rgba(255, 255, 255, 0.86);
+      --glass: rgba(248, 244, 236, 0.72);
+      --modal-glass: rgba(252, 249, 244, 0.84);
+      --text: #161A26;
+      --muted: #626A7E;
+      --border: rgba(255, 255, 255, 0.78);
+      --border-gold: rgba(184, 138, 34, 0.34);
+      --spec: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(184, 138, 34, 0.14);
+      --shadow: 0 10px 28px rgba(120, 95, 45, 0.1);
+      --gold1: #EBC86E;
+      --gold2: #B98E23;
+      --bad: #DC2626;
+      --chat-bg: #EFEAE0;
+      --bubble-mine: rgba(243, 208, 120, 0.32);
+      --bubble-mine-border: rgba(185, 142, 35, 0.42);
+      --bubble-other: rgba(255, 255, 255, 0.76);
+      --bubble-other-border: rgba(255, 255, 255, 0.92);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -68,7 +98,7 @@
       height: 1.05em;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.6;
+      stroke-width: 1.55;
       stroke-linecap: round;
       stroke-linejoin: round;
       vertical-align: -0.17em;
@@ -76,7 +106,7 @@
       display: inline-block;
     }
     .ico-lg { width: 19px; height: 19px; }
-    .ico-ball { width: 21px; height: 21px; stroke-width: 1.8; }
+    .ico-ball { width: 21px; height: 21px; stroke-width: 1.75; }
 
     .app {
       width: 100%;
@@ -84,16 +114,20 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
     }
+
     header {
       position: sticky;
       top: 0;
       z-index: 30;
       background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
       padding: 11px 16px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -102,12 +136,19 @@
     .hdr-left { display: flex; align-items: center; justify-content: flex-start; }
     .hdr-center { text-align: center; }
     .hdr-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-    .brand-title { font-size: 1.4rem; font-weight: 900; color: var(--gold2); letter-spacing: -0.5px; }
+    .brand-title {
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: var(--gold2);
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 14px rgba(212, 175, 55, 0.25);
+    }
     .stat-pill {
       background: var(--elev);
       border: 1px solid var(--border);
+      box-shadow: var(--spec);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 5px 12px;
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--gold2);
@@ -118,9 +159,10 @@
     .icon-btn {
       background: var(--elev);
       border: 1px solid var(--border);
+      box-shadow: var(--spec);
       color: var(--text);
-      width: 34px;
-      height: 34px;
+      width: 35px;
+      height: 35px;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
@@ -128,23 +170,30 @@
       justify-content: center;
       font-size: 0.95rem;
       flex-shrink: 0;
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
-    main { flex: 1; padding: 12px; }
+    .icon-btn:active { transform: scale(0.94); }
+
+    main { flex: 1; padding: 13px; }
     .screen { display: none; }
     .screen.active { display: block; }
 
+    /* Barra Superior de Ações em Vidro */
     .feed-top-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 9px;
       margin-bottom: 14px;
     }
     .top-pill-btn {
       background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
+      box-shadow: var(--spec), var(--shadow);
       color: var(--text);
-      border-radius: 14px;
-      padding: 10px 6px;
+      border-radius: 16px;
+      padding: 11px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -152,7 +201,9 @@
       gap: 4px;
       cursor: pointer;
       text-align: center;
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
+    .top-pill-btn:active { transform: scale(0.97); }
     .top-pill-btn .tp-ico {
       color: var(--gold2);
       display: flex;
@@ -160,24 +211,29 @@
       justify-content: center;
       height: 20px;
     }
-    .top-pill-btn .tp-lbl { font-size: 0.72rem; font-weight: 800; color: var(--gold2); }
-    .top-pill-btn .tp-sub { font-size: 0.62rem; color: var(--muted); }
+    .top-pill-btn .tp-lbl { font-size: 0.74rem; font-weight: 800; color: var(--gold2); }
+    .top-pill-btn .tp-sub { font-size: 0.63rem; color: var(--muted); }
     .top-pill-btn.timer-free {
-      border-color: var(--gold2);
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, var(--card) 100%);
+      border-color: var(--border-gold);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.2) 0%, var(--card) 75%);
+      box-shadow: var(--spec), 0 8px 24px rgba(212, 175, 55, 0.16);
     }
 
+    /* Cartões Glassmorphism */
     .card {
       background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      box-shadow: var(--spec), var(--shadow);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 13px;
     }
     .card.featured-taqq {
-      border: 2px solid var(--gold2);
-      background: linear-gradient(145deg, rgba(212, 175, 55, 0.12) 0%, var(--card) 60%);
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.14);
+      border: 1.5px solid var(--gold2);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.16) 0%, var(--card) 65%);
+      box-shadow: var(--spec), 0 10px 28px rgba(212, 175, 55, 0.18);
     }
     .featured-ribbon {
       display: inline-flex;
@@ -185,23 +241,24 @@
       gap: 5px;
       background: var(--gold-grad);
       color: #0B0D14;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 900;
       padding: 3px 10px;
       border-radius: 999px;
       text-transform: uppercase;
       margin-bottom: 10px;
     }
-    .b-bronze { border: 2px solid #CD7F32; }
-    .b-prata { border: 2px solid #CBD5E1; }
-    .b-ouro { border: 2px solid #D4AF37; box-shadow: 0 0 14px rgba(212, 175, 55, 0.22); }
-    .b-diamante { border: 2px solid #C084FC; box-shadow: 0 0 16px rgba(192, 132, 252, 0.28); }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px; }
-    .card-top-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .b-bronze { border: 1.5px solid rgba(205, 127, 50, 0.65); box-shadow: var(--spec), 0 8px 24px rgba(205, 127, 50, 0.14); }
+    .b-prata { border: 1.5px solid rgba(203, 213, 225, 0.7); box-shadow: var(--spec), 0 8px 24px rgba(203, 213, 225, 0.16); }
+    .b-ouro { border: 1.5px solid rgba(212, 175, 55, 0.85); box-shadow: var(--spec), 0 8px 26px rgba(212, 175, 55, 0.24); }
+    .b-diamante { border: 1.5px solid rgba(192, 132, 252, 0.85); box-shadow: var(--spec), 0 8px 28px rgba(192, 132, 252, 0.26); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
+    .card-top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .author { display: flex; align-items: center; gap: 10px; }
     .avatar {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: var(--gold-grad);
       color: #0B0D14;
@@ -211,20 +268,16 @@
       place-items: center;
       flex-shrink: 0;
       overflow: hidden;
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
     }
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .avatar-profile-lg {
       width: 72px;
       height: 72px;
       font-size: 2rem;
       cursor: pointer;
-      border: 2.5px solid var(--gold2);
-      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25);
+      border: 2px solid var(--gold2);
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.28);
     }
     .avatar-grid {
       display: grid;
@@ -235,7 +288,8 @@
     .avatar-opt {
       background: var(--elev);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      box-shadow: var(--spec);
+      border-radius: 14px;
       padding: 10px 6px;
       text-align: center;
       cursor: pointer;
@@ -245,30 +299,32 @@
       align-items: center;
       gap: 4px;
     }
-    .avatar-opt.sel {
-      border-color: var(--gold2);
-      background: rgba(212, 175, 55, 0.2);
-    }
+    .avatar-opt.sel { border-color: var(--gold2); background: rgba(212, 175, 55, 0.2); }
     .avatar-opt span { font-size: 1.55rem; line-height: 1.2; }
     .avatar-opt small { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
-    .handle { font-weight: 700; font-size: 0.9rem; }
+    .handle { font-weight: 700; font-size: 0.92rem; }
     .ptime { font-size: 0.7rem; color: var(--muted); }
     .rank { font-weight: 900; color: var(--gold2); min-width: 24px; }
+
     .tag {
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 3px 8px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 4px 9px;
       border-radius: 999px;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
-    .tag-ad { background: rgba(212, 175, 55, 0.18); color: var(--gold2); border: 1px solid var(--gold2); }
-    .tag-boost { background: rgba(192, 132, 252, 0.18); color: #C084FC; }
+    .tag-ad { background: rgba(212, 175, 55, 0.16); color: var(--gold2); border: 1px solid var(--border-gold); }
+    .tag-boost { background: rgba(192, 132, 252, 0.14); color: #C084FC; border: 1px solid rgba(192, 132, 252, 0.32); }
+    [data-theme="light"] .tag-boost { background: rgba(184, 138, 34, 0.12); color: #9A6B16; border: 1px solid rgba(184, 138, 34, 0.28); }
+
     .btn-mini {
       background: var(--elev);
       border: 1px solid var(--border);
+      box-shadow: var(--spec);
       color: var(--text);
-      border-radius: 8px;
-      padding: 4px 8px;
+      border-radius: 999px;
+      padding: 4px 9px;
       font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
@@ -276,14 +332,14 @@
       align-items: center;
       gap: 4px;
     }
-    .btn-mini.following { border-color: var(--ok); color: var(--ok); background: rgba(16, 185, 129, 0.12); }
+    .btn-mini.following { border-color: rgba(16, 185, 129, 0.5); color: var(--ok); background: rgba(16, 185, 129, 0.12); }
     .btn-del {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.11);
+      border: 1px solid rgba(239, 68, 68, 0.32);
       color: var(--bad);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.72rem;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -298,44 +354,95 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .card-text { font-size: 0.95rem; line-height: 1.48; margin-bottom: 12px; word-wrap: break-word; }
+    .card-text { font-size: 0.95rem; line-height: 1.5; margin-bottom: 11px; word-wrap: break-word; }
+
+    /* Botão Minimalista de Link no Card (Benefício Top 10) */
+    .post-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      margin-bottom: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+      background: rgba(212, 175, 55, 0.1);
+      box-shadow: var(--spec);
+      color: var(--gold2);
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .post-link-btn:active { transform: scale(0.97); }
+    .post-link-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .link-locked-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: var(--elev);
+      border: 1px dashed var(--border-gold);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+
     .card-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-top: 1px solid var(--border);
-      padding-top: 10px;
-      gap: 2px;
+      padding-top: 11px;
+      gap: 5px;
     }
     .act-btn {
-      background: transparent;
-      border: 1px solid transparent;
+      background: var(--elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--spec);
       color: var(--muted);
-      padding: 6px 6px;
-      border-radius: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
       font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
-    .act-btn.liked { color: var(--gold2); border-color: var(--gold2); background: rgba(212, 175, 55, 0.1); }
-    .act-btn.disliked { color: var(--bad); border-color: var(--bad); background: rgba(239, 68, 68, 0.1); }
+    .act-btn:active { transform: scale(0.95); }
+    .act-btn.liked {
+      color: var(--gold2);
+      border-color: var(--border-gold);
+      background: rgba(212, 175, 55, 0.14);
+    }
+    .act-btn.disliked {
+      color: var(--bad);
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--elev);
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--spec);
       padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 10px;
+      border-radius: 14px;
+      margin-bottom: 12px;
     }
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 7px;
-      border-radius: 9px;
+      padding: 8px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 0.8rem;
       cursor: pointer;
@@ -344,57 +451,56 @@
       justify-content: center;
       gap: 6px;
     }
-    .tab-btn.active { background: var(--gold-grad); color: #0B0D14; }
+    .tab-btn.active {
+      background: var(--gold-grad);
+      color: #0B0D14;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
+    }
+
     .panel {
       background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 12px;
+      box-shadow: var(--spec), var(--shadow);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 13px;
     }
     .profile-drawer-body {
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
-    .profile-drawer-body.collapsed {
-      display: none;
-    }
+    .profile-drawer-body.collapsed { display: none; }
+
     .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-    .mem-levels-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin: 6px 0 8px;
-    }
+    .mem-levels-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 8px; }
     .room-row { display: flex; gap: 6px; margin-bottom: 6px; }
-    .profile-top-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .profile-top-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
     .btn-gold {
       background: var(--gold-grad);
       color: #0B0D14;
       border: none;
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 999px;
+      padding: 11px 14px;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       width: 100%;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
     }
     .btn-google {
       background: #FFFFFF;
       color: #141824;
       border: 1px solid #CBD5E1;
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 999px;
+      padding: 10px 14px;
       font-weight: 800;
       font-size: 0.84rem;
       width: 100%;
@@ -408,8 +514,9 @@
       background: var(--elev);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
+      box-shadow: var(--spec);
+      border-radius: 12px;
+      padding: 7px 11px;
       font-weight: 600;
       font-size: 0.78rem;
       cursor: pointer;
@@ -418,15 +525,17 @@
       justify-content: center;
       gap: 5px;
     }
-    .btn-out.active { border-color: var(--gold2); color: var(--gold2); }
+    .btn-out.active { border-color: var(--border-gold); color: var(--gold2); background: rgba(212, 175, 55, 0.14); }
+
     .rule-card {
       background: var(--elev);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.8rem;
-      line-height: 1.45;
+      box-shadow: var(--spec);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.82rem;
+      line-height: 1.48;
     }
     .rule-card strong {
       display: flex;
@@ -434,66 +543,47 @@
       gap: 6px;
       color: var(--gold2);
       margin-bottom: 4px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
-    .board-locked {
-      opacity: 0.55;
-      pointer-events: none;
-      filter: grayscale(0.2);
-      transition: opacity 0.2s ease;
-    }
+
+    .board-locked { opacity: 0.55; pointer-events: none; filter: grayscale(0.2); transition: opacity 0.2s ease; }
     .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 12px auto; }
     .ttt-cell {
       aspect-ratio: 1;
       background: var(--elev);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      box-shadow: var(--spec);
+      border-radius: 14px;
       font-size: 1.8rem;
       font-weight: 900;
       color: var(--gold2);
       cursor: pointer;
     }
 
-    /* =========================================================================
-       JOGO DA MEMÓRIA SEM ROLAGEM (TODAS AS CARTAS VISÍVEIS NA TELA)
-       ========================================================================= */
+    /* JOGO DA MEMÓRIA SEM ROLAGEM */
     .mem-wrap {
-      padding: 5px;
-      border-radius: 12px;
+      padding: 6px;
+      border-radius: 14px;
       background: var(--elev);
+      border: 1px solid var(--border);
     }
-    .mem-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
-    .mem-grid.g12 {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
-    .mem-grid.g24 {
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
-    }
-    .mem-grid.g48 {
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
-    }
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .mem-grid.g12 { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .mem-grid.g24 { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .mem-grid.g48 { grid-template-columns: repeat(6, 1fr); gap: 4px; }
     .mem-card {
       aspect-ratio: 1;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      box-shadow: var(--spec);
+      border-radius: 10px;
       display: grid;
       place-items: center;
       font-size: 1.45rem;
       cursor: pointer;
       user-select: none;
     }
-    .mem-grid.g24 .mem-card {
-      font-size: 1.2rem;
-      border-radius: 8px;
-    }
+    .mem-grid.g24 .mem-card { font-size: 1.2rem; border-radius: 8px; }
     .mem-grid.g48 .mem-card {
       aspect-ratio: auto;
       height: clamp(39px, 5.9vh, 49px);
@@ -503,21 +593,25 @@
     .mem-card.open { border-color: var(--gold2); background: rgba(212, 175, 55, 0.22); }
     .mem-card.done { border-color: var(--ok); opacity: 0.75; }
 
-    input[type="text"], input[type="email"], input[type="password"], textarea, select {
+    input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea, select {
       width: 100%;
       background: var(--elev);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      box-shadow: var(--spec);
+      border-radius: 14px;
+      padding: 10px 13px;
       font-family: inherit;
       font-size: 0.92rem;
     }
+    select option { background: var(--card-solid); color: var(--text); }
+
     .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
     .inv-box {
       background: var(--elev);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      box-shadow: var(--spec);
+      border-radius: 12px;
       padding: 10px;
       text-align: center;
       font-size: 0.78rem;
@@ -532,7 +626,8 @@
     .grp-item {
       background: var(--elev);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      box-shadow: var(--spec);
+      border-radius: 14px;
       padding: 10px 12px;
       margin-bottom: 8px;
       display: flex;
@@ -540,10 +635,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .grp-item.has-unread {
-      border-color: var(--bad);
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.22);
-    }
+    .grp-item.has-unread { border-color: var(--bad); box-shadow: 0 0 14px rgba(239, 68, 68, 0.22); }
     .grp-item strong { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; color: var(--gold2); flex-wrap: wrap; }
     .grp-item small { color: var(--muted); font-size: 0.72rem; }
     .unread-pill {
@@ -591,9 +683,7 @@
     .badge-dot.show { display: flex; }
     .ball-badge { top: -2px; right: -2px; }
 
-    /* =========================================================================
-       PÁGINA INTEIRA DE CONVERSA DO GRUPO (ESTILO WHATSAPP)
-       ========================================================================= */
+    /* PÁGINA INTEIRA DE CONVERSA DO GRUPO (GLASS) */
     .chat-fullscreen {
       position: fixed;
       top: 0;
@@ -603,18 +693,19 @@
       width: 100%;
       max-width: 480px;
       height: 100dvh;
-      background: var(--chat-bg);
+      background-color: var(--chat-bg);
+      background-image: var(--bg-mesh);
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
       z-index: 95;
       display: none;
       flex-direction: column;
     }
-    .chat-fullscreen.open {
-      display: flex;
-    }
+    .chat-fullscreen.open { display: flex; }
     .chat-topbar {
-      background: var(--card);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
       padding: 10px 12px;
       display: flex;
@@ -623,13 +714,7 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .chat-topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
+    .chat-topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .chat-grp-badge {
       width: 38px;
       height: 38px;
@@ -642,10 +727,7 @@
       place-items: center;
       flex-shrink: 0;
     }
-    .chat-title-wrap {
-      min-width: 0;
-      flex: 1;
-    }
+    .chat-title-wrap { min-width: 0; flex: 1; }
     .chat-title-wrap strong {
       display: block;
       font-size: 0.95rem;
@@ -664,7 +746,7 @@
     }
     .btn-close-chat {
       background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      border: 1px solid rgba(239, 68, 68, 0.36);
       color: var(--bad);
       border-radius: 999px;
       padding: 6px 11px;
@@ -677,7 +759,9 @@
       gap: 4px;
     }
     .chat-subbar {
-      background: var(--card);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
       flex-shrink: 0;
@@ -685,7 +769,7 @@
     .grp-theme-compact {
       background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, var(--elev) 100%);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 7px 10px;
       font-size: 0.78rem;
       display: flex;
@@ -707,7 +791,7 @@
       border: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.68rem;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       text-align: center;
       margin-bottom: 4px;
@@ -715,26 +799,18 @@
       align-items: center;
       gap: 5px;
     }
-    .chat-bubble-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 7px;
-      max-width: 86%;
-    }
-    .chat-bubble-row.mine {
-      align-self: flex-end;
-      flex-direction: row-reverse;
-    }
-    .chat-bubble-row.other {
-      align-self: flex-start;
-    }
+    .chat-bubble-row { display: flex; align-items: flex-end; gap: 7px; max-width: 86%; }
+    .chat-bubble-row.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-bubble-row.other { align-self: flex-start; }
     .chat-bubble {
-      border-radius: 16px;
-      padding: 8px 11px;
+      border-radius: 18px;
+      padding: 8px 12px;
       font-size: 0.88rem;
-      line-height: 1.4;
+      line-height: 1.42;
       word-wrap: break-word;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--spec), 0 4px 14px rgba(0, 0, 0, 0.14);
     }
     .chat-bubble-row.mine .chat-bubble {
       background: var(--bubble-mine);
@@ -746,25 +822,13 @@
       border: 1px solid var(--bubble-other-border);
       border-bottom-left-radius: 4px;
     }
-    .chat-sender {
-      font-size: 0.72rem;
-      font-weight: 800;
-      margin-bottom: 3px;
-      display: block;
-    }
-    .chat-meta-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 5px;
-    }
-    .chat-ts {
-      font-size: 0.64rem;
-      color: var(--muted);
-    }
+    .chat-sender { font-size: 0.72rem; font-weight: 800; margin-bottom: 3px; display: block; }
+    .chat-meta-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 5px; }
+    .chat-ts { font-size: 0.64rem; color: var(--muted); }
     .chat-bottom-bar {
-      background: var(--card);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
       padding: 9px 12px;
       display: flex;
@@ -772,10 +836,7 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .chat-bottom-bar input {
-      border-radius: 999px;
-      padding: 10px 14px;
-    }
+    .chat-bottom-bar input { border-radius: 999px; padding: 10px 14px; }
     .btn-send-wa {
       width: 42px;
       height: 42px;
@@ -788,6 +849,7 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.32);
     }
 
     .setting-row {
@@ -797,25 +859,20 @@
       gap: 12px;
       background: var(--elev);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      box-shadow: var(--spec);
+      border-radius: 14px;
       padding: 10px 12px;
       margin: 10px 0;
     }
     .setting-row strong { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; }
     .setting-row small { color: var(--muted); font-size: 0.72rem; display: block; margin-top: 2px; }
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute;
       cursor: pointer;
       inset: 0;
-      background: #334155;
+      background: rgba(100, 116, 139, 0.45);
       border-radius: 999px;
       transition: 0.25s;
     }
@@ -840,22 +897,25 @@
       transform: translateX(-50%);
       width: calc(100% - 28px);
       max-width: 452px;
-      background: var(--card);
-      border: 1.5px solid var(--gold2);
-      border-radius: 14px;
+      background: var(--modal-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 16px;
       padding: 10px 14px;
       z-index: 210;
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--spec), 0 12px 32px rgba(0, 0, 0, 0.35);
       cursor: pointer;
     }
     .notif-banner.show { display: flex; }
     .notif-banner strong { display: flex; align-items: center; gap: 5px; font-size: 0.82rem; color: var(--gold2); }
     .notif-banner span { font-size: 0.76rem; color: var(--text); }
 
+    /* Barra de Navegação Inferior Glass */
     .nav {
       position: fixed;
       bottom: 0;
@@ -863,9 +923,12 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      height: 70px;
+      height: 72px;
       background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -8px 28px rgba(0, 0, 0, 0.18);
       display: grid;
       grid-template-columns: repeat(3, 1fr) 64px repeat(3, 1fr);
       align-items: center;
@@ -887,13 +950,22 @@
       padding: 4px 1px;
     }
     .nav-btn.active { color: var(--gold2); }
+    .nav-btn.active::after {
+      content: "";
+      width: 16px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--gold2);
+      margin-top: 1px;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+    }
     .ball-wrap { display: flex; justify-content: center; position: relative; top: -15px; }
     .ball {
       position: relative;
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      border: 3px solid var(--bg);
+      border: 2.5px solid rgba(255, 255, 255, 0.45);
       background: var(--gold-grad);
       color: #0B0D14;
       font-weight: 900;
@@ -903,13 +975,22 @@
       justify-content: center;
       gap: 2px;
       cursor: pointer;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.42), inset 0 2px 6px rgba(255, 255, 255, 0.45);
     }
-    .ball.explore { background: var(--explore-grad); color: #FFFFFF; }
+    .ball.explore {
+      background: var(--explore-grad);
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+    }
     .ball small { font-size: 0.48rem; text-transform: uppercase; }
+
+    /* Modais em Vidro Fosco Sobreposto */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.84);
+      background: rgba(6, 9, 16, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -922,25 +1003,17 @@
       max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--card);
+      background: var(--modal-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      box-shadow: var(--spec), 0 20px 50px rgba(0, 0, 0, 0.42);
+      border-radius: 22px;
       padding: 18px;
     }
-    .modal-hdr {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-    .modal-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 1.02rem;
-      font-weight: 800;
-    }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .modal-title { display: flex; align-items: center; gap: 7px; font-size: 1.02rem; font-weight: 800; }
+
     .q-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
     .q-text { font-size: 0.84rem; font-weight: 600; margin-bottom: 8px; }
     .q-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
@@ -956,14 +1029,18 @@
       text-align: center;
     }
     .q-opt.sel { background: var(--gold-grad); color: #0B0D14; border-color: var(--gold2); }
+
     .toast {
       position: fixed;
       top: 70px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--elev);
+      background: var(--modal-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: var(--text);
-      border: 1px solid var(--gold2);
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--spec), 0 8px 24px rgba(0, 0, 0, 0.3);
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -972,6 +1049,14 @@
       display: none;
     }
     .toast.show { display: block; }
+
+    @media (prefers-reduced-transparency: reduce) {
+      header, .nav, .card, .panel, .top-pill-btn, .modal-box {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: var(--card-solid);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1138,7 +1223,7 @@
                 <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <span>Públicos</span>
               </button>
-              <button class="btn-out" style="border-color:var(--gold2); color:var(--gold2);" onclick="openCreateGroup()">+ Criar</button>
+              <button class="btn-out" style="border-color:var(--border-gold); color:var(--gold2);" onclick="openCreateGroup()">+ Criar</button>
             </div>
           </div>
 
@@ -1159,7 +1244,7 @@
             <svg class="ico" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
             <span>Questionário (30)</span>
           </button>
-          <button class="btn-out" style="border-color:var(--gold2); color:var(--gold2); font-weight:800; border-radius:12px;" onclick="openRules()">
+          <button class="btn-out" style="border-color:var(--border-gold); color:var(--gold2); font-weight:800; border-radius:999px;" onclick="openRules()">
             <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
             <span>Instruções do Taqq</span>
           </button>
@@ -1176,7 +1261,7 @@
                   Seguidores: <strong id="pFollowersCount" style="color:var(--gold2);">0</strong>
                 </small>
                 <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;">
-                  <button class="btn-mini" style="border-color:var(--gold2); color:var(--gold2);" onclick="openAvatarModal()">
+                  <button class="btn-mini" style="border-color:var(--border-gold); color:var(--gold2);" onclick="openAvatarModal()">
                     <svg class="ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                     <span>Foto / Ícone</span>
                   </button>
@@ -1186,7 +1271,7 @@
             </div>
           </div>
 
-          <div id="profileDrawerBody" class="profile-drawer-body">
+          <div id="profileDrawerBody" class="profile-drawer-body collapsed">
             <div class="setting-row">
               <div>
                 <strong>
@@ -1232,7 +1317,7 @@
               </div>
             </div>
 
-            <button class="btn-out" style="width:100%; margin-top:8px; border-color:var(--gold2); color:var(--gold2);" onclick="openMigrateModal(false)">
+            <button class="btn-out" style="width:100%; margin-top:8px; border-color:var(--border-gold); color:var(--gold2);" onclick="openMigrateModal(false)">
               <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               <span>Vincular Conta Antiga (@apelido)</span>
             </button>
@@ -1285,7 +1370,7 @@
     </nav>
   </div>
 
-  <!-- PÁGINA INTEIRA DE CONVERSA DO GRUPO (ESTILO WHATSAPP) -->
+  <!-- PÁGINA INTEIRA DE CONVERSA DO GRUPO -->
   <section id="modalGroupChat" class="chat-fullscreen">
     <div class="chat-topbar">
       <div class="chat-topbar-left">
@@ -1341,7 +1426,7 @@
     </div>
   </section>
 
-  <!-- MODAL LOGIN SEGURO (FIREBASE AUTH: GOOGLE + E-MAIL/SENHA) -->
+  <!-- MODAL LOGIN SEGURO -->
   <div id="modalLogin" class="modal">
     <div class="modal-box">
       <div class="modal-title" style="font-size:1.15rem; margin-bottom:6px;">
@@ -1374,14 +1459,14 @@
       <input type="password" id="loginPass" maxlength="40" placeholder="Sua senha (mín. 6 caracteres)" onkeydown="if(event.key==='Enter') doEmailAuth()" />
       <button id="btnAuth" class="btn-gold" style="margin-top:12px;" onclick="doEmailAuth()">Entrar</button>
 
-      <button class="btn-out" style="width:100%; margin-top:10px; border-color:var(--gold2); color:var(--gold2);" onclick="openMigrateModal(true)">
+      <button class="btn-out" style="width:100%; margin-top:10px; border-color:var(--border-gold); color:var(--gold2);" onclick="openMigrateModal(true)">
         <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         <span>Já tinha conta antes? Vincular @apelido antigo</span>
       </button>
     </div>
   </div>
 
-  <!-- MODAL VINCULAR CONTA ANTIGA (@APELIDO + SENHA ANTIGA) -->
+  <!-- MODAL VINCULAR CONTA ANTIGA -->
   <div id="modalMigrate" class="modal">
     <div class="modal-box">
       <div class="modal-hdr">
@@ -1418,7 +1503,7 @@
         Por que você deseja denunciar este Taqq de <strong id="repPostAuthor" style="color:var(--text);"></strong>?
       </p>
       <div class="row" style="margin-bottom:10px;">
-        <button class="btn-out" onclick="document.getElementById('repReason').value='Spam ou propaganda abusiva'">Spam</button>
+        <button class="btn-out" onclick="document.getElementById('repReason').value='Spam ou link suspeito'">Spam / Link suspeito</button>
         <button class="btn-out" onclick="document.getElementById('repReason').value='Ofensa, assédio ou discurso de ódio'">Ofensa / Ódio</button>
         <button class="btn-out" onclick="document.getElementById('repReason').value='Conteúdo impróprio ou ilegal'">Conteúdo impróprio</button>
       </div>
@@ -1444,7 +1529,7 @@
     </div>
   </div>
 
-  <!-- MODAL BUSCAR (GRUPOS PÚBLICOS & USUÁRIOS) -->
+  <!-- MODAL BUSCAR -->
   <div id="modalSearch" class="modal">
     <div class="modal-box">
       <div class="modal-hdr">
@@ -1473,7 +1558,7 @@
     </div>
   </div>
 
-  <!-- MODAL FOTO DE PERFIL (COMPRESSÃO) OU ÍCONE -->
+  <!-- MODAL FOTO DE PERFIL OU ÍCONE -->
   <div id="modalAvatar" class="modal">
     <div class="modal-box">
       <div class="modal-hdr">
@@ -1529,14 +1614,13 @@
         Seu post mantém todos os Taqqs acumulados — eles não são apagados nem zerados depois de 24 horas.
       </div>
 
-      <div class="rule-card" style="border-color:var(--gold2);">
+      <div class="rule-card" style="border-color:var(--border-gold);">
         <strong>
           <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-          <span>Regra do Top 10 = 2 Taqqs por dia!</span>
+          <span>Benefícios do Top 10: 2 Taqqs/dia + Links!</span>
         </strong>
-        • Quando você entra no <strong>Top 10</strong> (ou fica em 1º lugar no dia), ganha direito a <strong>2 Taqqs por dia</strong>.<br/>
-        • Enquanto continuar entre os <strong>Top 10</strong>, todo dia você mantém <strong>2 Taqqs diários</strong>.<br/>
-        • Se <strong>cair fora do Top 10</strong>, volta ao padrão de <strong>1 Taqq por dia</strong>.
+        • Quando você entra no <strong>Top 10</strong>, ganha direito a <strong>2 Taqqs por dia</strong> e libera um <strong>botão de link clicável</strong> (YouTube, site ou produto) nas suas postagens, sem consumir os 280 caracteres.<br/>
+        • Se <strong>cair fora do Top 10</strong>, volta ao padrão de <strong>1 Taqq por dia</strong> sem link.
       </div>
 
       <div class="rule-card">
@@ -1559,7 +1643,7 @@
     </div>
   </div>
 
-  <!-- MODAL POSTAR -->
+  <!-- MODAL POSTAR (COM CAMPO OPCIONAL DE LINK PARA TOP 10) -->
   <div id="modalPost" class="modal">
     <div class="modal-box">
       <div class="modal-hdr">
@@ -1573,6 +1657,19 @@
       </div>
       <textarea id="inText" rows="4" maxlength="280" placeholder="Capriche na sua única tacada de hoje (máx. 280 caracteres)..." oninput="document.getElementById('cnt').textContent=this.value.length"></textarea>
       <div style="text-align:right; font-size:0.76rem; color:var(--muted); margin:6px 0 10px;"><span id="cnt">0</span> / 280</div>
+
+      <div id="postLinkUnlocked" style="display:none; margin-bottom:12px;">
+        <input type="url" id="inLink" maxlength="300" placeholder="Link opcional (https://youtube.com/... ou site)" />
+        <small style="display:block; color:var(--gold2); font-size:0.7rem; margin-top:4px;">
+          Benefício Top 10: aparece como botão no card sem gastar seus 280 caracteres.
+        </small>
+      </div>
+
+      <div id="postLinkLocked" class="link-locked-note" style="display:none;">
+        <svg class="ico" style="color:var(--gold2);" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Entre no <strong>Top 10</strong> para liberar 1 link clicável nas suas tacadas.</span>
+      </div>
+
       <div style="margin-bottom:12px;">
         <select id="selBoost"><option value="">Sem impulsionador</option></select>
       </div>
@@ -1685,7 +1782,9 @@
       clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
       search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
       bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-      bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
+      bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      externalLink: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+      play: '<polygon points="6 3 20 12 6 21 6 3"/>'
     };
 
     function ico(name, extraClass = "") {
@@ -1730,6 +1829,51 @@
       toast("Atualizando Taqq...");
       const base = window.location.origin + window.location.pathname;
       setTimeout(() => window.location.replace(base + "?v=" + Date.now()), 250);
+    }
+
+    // =========================================================================
+    // VALIDAÇÃO DE URL NO FRONT-END + BOTÃO MINIMALISTA DO POST
+    // =========================================================================
+    function validateExternalUrl(raw) {
+      const v = String(raw || "").trim();
+      if (!v) return "";
+      if (v.length > 300) return null;
+      try {
+        const u = new URL(v);
+        if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+        return u.href;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getLinkButtonHTML(rawUrl) {
+      const safeUrl = validateExternalUrl(rawUrl);
+      if (!safeUrl) return "";
+      let label = "Abrir link";
+      let iconName = "externalLink";
+      try {
+        const u = new URL(safeUrl);
+        const host = u.hostname.replace(/^www\./, "").toLowerCase();
+        if (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be") {
+          label = "Assistir no YouTube";
+          iconName = "play";
+        } else {
+          label = host;
+        }
+      } catch (e) {}
+      const escHref = safeUrl.replace(/"/g, "&quot;");
+      const escLabel = label.replace(/</g, "&lt;");
+      return `<a class="post-link-btn" href="${escHref}" target="_blank" rel="noopener noreferrer nofollow">${ico(iconName)}<span>${escLabel}</span></a>`;
+    }
+
+    function isUserInTop10() {
+      if (!user) return false;
+      const top10 = posts
+        .filter(p => !p.ad && !p.repost)
+        .sort((a, b) => (b.likes || 0) - (a.likes || 0))
+        .slice(0, 10);
+      return top10.some(p => p.author === user.handle && (p.likes || 0) > 0);
     }
 
     // =========================================================================
@@ -1823,7 +1967,7 @@
     let authMode = "login";
     let pendingLegacyMigration = null;
     let notifEnabled = loadStore("taqq_notif_v1", true);
-    let profileDrawerMinimized = loadStore("taqq_prof_min_v1", false);
+    let profileDrawerMinimized = loadStore("taqq_prof_min_v1", true);
     let groupLastRead = loadStore("taqq_grp_read_v1", {});
     let shownNotifKeys = new Set(loadStore("taqq_shown_notifs_v1", []));
     let allUsers = [];
@@ -1839,7 +1983,7 @@
     let notifTimer = null;
 
     // =========================================================================
-    // GAVETA MINIMIZAR / MAXIMIZAR PERFIL
+    // GAVETA MINIMIZAR / MAXIMIZAR PERFIL (MINIMIZADA POR PADRÃO)
     // =========================================================================
     function syncProfileDrawerUI() {
       const body = document.getElementById("profileDrawerBody");
@@ -1858,7 +2002,7 @@
     }
 
     // =========================================================================
-    // SOM DISCRETO NATIVO (WEB AUDIO API — ZERO ARQUIVOS E ZERO PESO EXTRA)
+    // SOM DISCRETO NATIVO (WEB AUDIO API)
     // =========================================================================
     let audioCtx = null;
 
@@ -1932,6 +2076,8 @@
     function syncThemeIcon(theme) {
       const btn = document.getElementById("btnTheme");
       if (btn) btn.innerHTML = theme === "dark" ? ico("sun") : ico("moon");
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#080B12" : "#F3EFE6");
     }
 
     function toggleTheme() {
@@ -2303,6 +2449,7 @@
         await db.collection("reports").add({
           postId: reportTargetPost.id,
           postText: String(reportTargetPost.text || "").slice(0, 280),
+          postLink: String(reportTargetPost.link || "").slice(0, 300),
           postAuthor: reportTargetPost.author || "",
           postUid: reportTargetPost.uid || "",
           reportedBy: user.handle,
@@ -2327,7 +2474,7 @@
       { icon: "chat", t: "Provoque conversa", d: "Faça uma pergunta direta ou dê uma opinião sincera — isso gera mais Taqqs e reposts." },
       { icon: "sparkles", t: "Histórias reais conectam", d: "Bastidores do seu dia, experiências próprias e humor leve engajam muito mais." },
       { icon: "clock", t: "Aproveite o timing", d: "Comentar assuntos quentes de hoje aumenta muito a chance de entrar no Top 10." },
-      { icon: "search", t: "Revise antes de lançar", d: "Você tem 1 tacada a cada 24h (ou 2 no Top 10) — releia e dê ritmo à sua frase." }
+      { icon: "search", t: "Revise antes de lançar", d: "Você tem 1 tacada a cada 24h (ou 2 no Top 10 + link) — releia e dê ritmo à sua frase." }
     ];
 
     function openTipsModal() {
@@ -2734,7 +2881,7 @@
       if (myInvites.length) {
         invBox.innerHTML = `<div style="display:flex; align-items:center; gap:5px; font-size:0.76rem; color:var(--gold2); font-weight:700; margin-bottom:6px;">${ico("mail")}<span>CONVITES PENDENTES (${myInvites.length})</span></div>` +
           myInvites.map(g => `
-            <div class="grp-item" style="border-color:var(--gold2);">
+            <div class="grp-item" style="border-color:var(--border-gold);">
               <div>
                 <strong>${String(g.name || "").replace(/</g, "&lt;")}</strong>
                 <small>Convite de ${g.owner}</small>
@@ -2964,15 +3111,14 @@
     function checkTop10Bonus() {
       if (!user) return;
       const today = new Date().toISOString().slice(0, 10);
-      const top10 = posts.filter(p => !p.ad && !p.repost).sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 10);
-      const inTop10 = top10.some(p => p.author === user.handle && (p.likes || 0) > 0);
+      const inTop10 = isUserInTop10();
 
       if (inTop10) {
         if (user.top10Day !== today) {
           user.extra = 1;
           user.top10Day = today;
           saveUser();
-          toast("Você está no Top 10! Direito a 2 Taqqs hoje!");
+          toast("Você está no Top 10! Direito a 2 Taqqs hoje + links liberados!");
         }
       } else {
         if (user.extra > 0) {
@@ -2996,6 +3142,7 @@
       const liked = user && (p.by || []).includes(user.handle);
       const disliked = user && (p.traqqBy || []).includes(user.handle);
       const bClass = isFeatured ? "featured-taqq" : (p.boost ? "b-" + p.boost : "");
+      const linkBtn = p.link ? getLinkButtonHTML(p.link) : "";
       return `
         <article class="card ${bClass}">
           ${isFeatured ? `<div class="featured-ribbon">${ico("trophy")}<span>Taqq em Destaque · Mais curtido</span></div>` : ""}
@@ -3020,6 +3167,7 @@
             </div>
           </div>
           <div class="card-text">${String(p.text || "").replace(/</g, "&lt;")}</div>
+          ${linkBtn}
           <div class="card-foot">
             <button class="act-btn ${liked ? "liked" : ""}" onclick="reactPost('${p.id}', 'taqq')">${ico("flag")}<span>Taqq (${p.likes || 0})</span></button>
             <button class="act-btn ${disliked ? "disliked" : ""}" onclick="reactPost('${p.id}', 'traqq')">${ico("thumbsDown")}<span>Traqq</span></button>
@@ -3207,6 +3355,7 @@
         repost: o.author,
         ad: false,
         text: o.text,
+        link: o.link || "",
         likes: 0,
         by: [],
         traqqBy: [],
@@ -3225,6 +3374,12 @@
     function openCompose() {
       document.getElementById("inText").value = "";
       document.getElementById("cnt").textContent = "0";
+      document.getElementById("inLink").value = "";
+
+      const top10Unlocked = isUserInTop10();
+      document.getElementById("postLinkUnlocked").style.display = top10Unlocked ? "block" : "none";
+      document.getElementById("postLinkLocked").style.display = top10Unlocked ? "none" : "flex";
+
       const sel = document.getElementById("selBoost");
       sel.innerHTML = `<option value="">Sem impulsionador</option>`;
       ["bronze", "prata", "ouro", "diamante"].forEach(t => {
@@ -3239,6 +3394,18 @@
       if (!user || !db) return;
       const text = document.getElementById("inText").value.trim();
       if (!text) return toast("Escreva algo primeiro!");
+
+      let validLink = "";
+      if (isUserInTop10()) {
+        const rawLink = document.getElementById("inLink").value.trim();
+        if (rawLink) {
+          validLink = validateExternalUrl(rawLink);
+          if (!validLink) {
+            return toast("Link inválido! Use uma URL começando com https:// ou http://");
+          }
+        }
+      }
+
       const boost = document.getElementById("selBoost").value;
       if (boost && user.boosters[boost] > 0) user.boosters[boost] -= 1;
       if ((Date.now() - (user.lastPost || 0)) >= 86400000) user.lastPost = Date.now();
@@ -3250,6 +3417,7 @@
         author: user.handle,
         ad: false,
         text: text.slice(0, 280),
+        link: validLink,
         likes: 0,
         by: [],
         traqqBy: [],
@@ -3273,7 +3441,7 @@
       "10. Utilidade do botão central que muda para 'Grupos' após postar",
       "11. Satisfação com o botão Taqq (curtir) e Traqq (retirar Taqq)",
       "12. Facilidade para repostar o Taqq de outro usuário",
-      "13. Motivação para entrar no Top 10 e ganhar +1 tacada extra",
+      "13. Motivação para entrar no Top 10 e ganhar +1 tacada extra e links",
       "14. Clareza do ranking Top 10 Usuários",
       "15. Interesse pela aba Top 10 Empresas (anúncios criativos)",
       "16. Aceitação do formato 'Taqq Patrocinado' no feed",
