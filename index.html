@@ -30,7 +30,7 @@
       --elev: rgba(255, 255, 255, 0.06);
       --elev-strong: rgba(255, 255, 255, 0.1);
       --glass: rgba(12, 15, 24, 0.68);
-      --modal-glass: rgba(22, 27, 41, 0.78);
+      --modal-glass: rgba(22, 27, 41, 0.84);
       --text: #F6F3EC;
       --muted: #A4AEC4;
       --border: rgba(255, 255, 255, 0.12);
@@ -63,7 +63,7 @@
       --elev: rgba(255, 255, 255, 0.76);
       --elev-strong: rgba(255, 255, 255, 0.92);
       --glass: rgba(248, 244, 236, 0.78);
-      --modal-glass: rgba(252, 249, 244, 0.88);
+      --modal-glass: rgba(252, 249, 244, 0.92);
       --text: #161A26;
       --muted: #5F677B;
       --border: rgba(184, 138, 34, 0.18);
@@ -388,7 +388,6 @@
       margin-bottom: 12px;
     }
 
-    /* Rodapé dos Cards Minimalista (Apenas Símbolos, 1 linha limpa) */
     .card-foot {
       display: flex;
       justify-content: space-between;
@@ -568,6 +567,70 @@
       font-size: 0.85rem;
     }
 
+    /* Onboarding (Primeiro Acesso) */
+    .ob-icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.22) 0%, var(--elev) 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--spec);
+      color: var(--gold2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px auto 14px;
+    }
+    .ob-icon-badge .ico { width: 26px; height: 26px; }
+    .ob-title {
+      text-align: center;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--gold2);
+      margin-bottom: 8px;
+    }
+    .ob-body {
+      text-align: center;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .ob-bullets {
+      text-align: left;
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .ob-bullets strong { color: var(--text); }
+    .ob-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .ob-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: all 0.2s ease;
+    }
+    .ob-dot.active {
+      width: 22px;
+      background: var(--gold2);
+    }
+    .ob-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .board-locked { opacity: 0.55; pointer-events: none; filter: grayscale(0.2); transition: opacity 0.2s ease; }
     .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 12px auto; }
     .ttt-cell {
@@ -712,7 +775,6 @@
     .badge-dot.show { display: flex; }
     .ball-badge { top: -2px; right: -2px; }
 
-    /* PÁGINA INTEIRA (CONVERSA DO GRUPO & PERFIL DE OUTRO USUÁRIO) */
     .chat-fullscreen {
       position: fixed;
       top: 0;
@@ -945,7 +1007,6 @@
     .notif-banner strong { display: flex; align-items: center; gap: 5px; font-size: 0.82rem; color: var(--gold2); }
     .notif-banner span { font-size: 0.76rem; color: var(--text); }
 
-    /* Barra de Navegação Inferior + Botão Central Perfeitamente Redondo */
     .nav {
       position: fixed;
       bottom: 0;
@@ -1436,6 +1497,22 @@
         <span>Perfil</span>
       </button>
     </nav>
+  </div>
+
+  <!-- MODAL ONBOARDING (PRIMEIRO ACESSO) -->
+  <div id="modalOnboarding" class="modal">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <span id="obStepLabel" style="font-size:0.74rem; font-weight:800; color:var(--muted);">1 / 4</span>
+        <button class="btn-mini" onclick="finishOnboarding()">Pular</button>
+      </div>
+      <div id="obContent"></div>
+      <div id="obDots" class="ob-dots"></div>
+      <div class="ob-foot">
+        <button id="obBtnPrev" class="btn-out" style="display:none; flex:0.8;" onclick="prevOnboarding()">Anterior</button>
+        <button id="obBtnNext" class="btn-gold" style="flex:1.2;" onclick="nextOnboarding()">Próximo</button>
+      </div>
+    </div>
   </div>
 
   <!-- PÁGINA INTEIRA: PERFIL DE OUTRO USUÁRIO -->
@@ -1984,6 +2061,98 @@
     }
 
     // =========================================================================
+    // ONBOARDING (PRIMEIRO ACESSO)
+    // =========================================================================
+    const ONBOARDING_STEPS = [
+      {
+        icon: "flag",
+        title: "Bem-vindo ao Taqq",
+        body: "Aqui, <strong>qualidade não é quantidade</strong>. Você tem direito a apenas <strong>1 Taqq por dia</strong> (em até 280 caracteres).",
+        bullets: [
+          "• Capriche na sua única tacada diária.",
+          "• Se não gostar do que postou, basta excluir para tentar de novo hoje."
+        ]
+      },
+      {
+        icon: "sparkles",
+        title: "Taqq, Traqq e Privacidade",
+        body: "Interaja no feed usando os símbolos minimalistas embaixo de cada postagem:",
+        bullets: [
+          "• <strong>Taqq (Bandeira):</strong> apoia o post e sobe a pontuação dele no ranking.",
+          "• <strong>Traqq (Polegar):</strong> retira força de posts que você não curtiu.",
+          "• <strong>Repostar &amp; Privacidade:</strong> compartilhe posts ou use o ícone de olho para ocultar/bloquear perfis."
+        ]
+      },
+      {
+        icon: "trophy",
+        title: "Entre no Top 10 e ganhe mais",
+        body: "Os 10 posts mais curtidos entram no ranking público e destravam vantagens diárias:",
+        bullets: [
+          "• <strong>2 Taqqs por dia</strong> enquanto permanecer no Top 10.",
+          "• <strong>1 link clicável</strong> (YouTube, site ou produto) sem gastar os 280 caracteres.",
+          "• <strong>+1 Impulsionador Diamante</strong> por dia para ir ao topo do feed."
+        ]
+      },
+      {
+        icon: "users",
+        title: "Grupos e Jogos",
+        body: "Depois de lançar sua tacada do dia, continue se divertindo:",
+        bullets: [
+          "• <strong>Grupos:</strong> conversas e Taqqs ilimitados em grupos privados ou públicos (não contam para o Top 10).",
+          "• <strong>Jogos (Sala 4 Dígitos):</strong> vença amigos no Jogo da Velha ou Memória para ganhar impulsionadores Bronze, Prata e Ouro (1 a cada 24h)."
+        ]
+      }
+    ];
+    let obStep = 0;
+
+    function maybeShowOnboarding() {
+      if (!user || !user.uid) return;
+      const localKey = "taqq_ob_done_" + user.uid;
+      if (user.onboardingDone || loadStore(localKey, false)) return;
+      obStep = 0;
+      renderOnboarding();
+      openModal("modalOnboarding");
+    }
+
+    function renderOnboarding() {
+      const s = ONBOARDING_STEPS[obStep];
+      document.getElementById("obStepLabel").textContent = `${obStep + 1} / ${ONBOARDING_STEPS.length}`;
+      document.getElementById("obContent").innerHTML = `
+        <div class="ob-icon-badge">${ico(s.icon)}</div>
+        <div class="ob-title">${s.title}</div>
+        <p class="ob-body">${s.body}</p>
+        <div class="ob-bullets">${s.bullets.join("<br/>")}</div>
+      `;
+      document.getElementById("obDots").innerHTML = ONBOARDING_STEPS.map((_, idx) =>
+        `<span class="ob-dot ${idx === obStep ? "active" : ""}"></span>`
+      ).join("");
+      document.getElementById("obBtnPrev").style.display = obStep > 0 ? "inline-flex" : "none";
+      document.getElementById("obBtnNext").textContent = obStep === ONBOARDING_STEPS.length - 1 ? "Começar no Taqq" : "Próximo";
+    }
+
+    function prevOnboarding() {
+      if (obStep > 0) { obStep--; renderOnboarding(); }
+    }
+
+    function nextOnboarding() {
+      if (obStep < ONBOARDING_STEPS.length - 1) {
+        obStep++;
+        renderOnboarding();
+      } else {
+        finishOnboarding();
+      }
+    }
+
+    function finishOnboarding() {
+      if (user && user.uid) {
+        user.onboardingDone = true;
+        saveStore("taqq_ob_done_" + user.uid, true);
+        saveUser();
+      }
+      closeModal("modalOnboarding");
+    }
+
+    // =========================================================================
     // OCULTAR, BLOQUEAR E PRIVACIDADE MÚTUA
     // =========================================================================
     let userActionTarget = "";
@@ -2309,12 +2478,13 @@
     }
 
     window.addEventListener("popstate", (e) => {
-      const openModals = ["modalUserAction", "modalPrivacy", "modalUserProfile", "modalMigrate", "modalReport", "modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
+      const openModals = ["modalOnboarding", "modalUserAction", "modalPrivacy", "modalUserProfile", "modalMigrate", "modalReport", "modalTips", "modalSearch", "modalAvatar", "modalGroupChat", "modalInvite", "modalCreateGroup", "modalPost", "modalSurvey", "modalRules"];
       for (const mId of openModals) {
         const el = document.getElementById(mId);
         if (el && el.classList.contains("open")) {
           if (mId === "modalGroupChat") closeGroupChat(true);
           else if (mId === "modalUserProfile") closeUserProfile(true);
+          else if (mId === "modalOnboarding") finishOnboarding();
           else closeModal(mId, true);
           return;
         }
@@ -2617,6 +2787,7 @@
             lastBoosterTs: 0,
             extra: 0,
             top10Day: "",
+            onboardingDone: false,
             following: [],
             muted: [],
             blocked: [],
@@ -2741,6 +2912,7 @@
                 lastBoosterTs: 0,
                 extra: 0,
                 top10Day: "",
+                onboardingDone: false,
                 following: [],
                 muted: [],
                 blocked: [],
@@ -2764,6 +2936,7 @@
             connectPublicGroups();
             connectFeed();
             render();
+            maybeShowOnboarding();
 
             if (notifEnabled && "Notification" in window && Notification.permission === "granted") {
               registerPushToken();
@@ -2981,7 +3154,6 @@
             const sy = (img.height - minSide) / 2;
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, SIZE, SIZE);
 
-            // JPEG universal (100% compatível com iPhone/Safari e Android, ~6-9 KB)
             const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
             resolve(dataUrl);
           };
@@ -3045,7 +3217,6 @@
         allUsers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         userAvatars = {};
 
-        // Prioriza contas novas (com uid) e evita que contas antigas vazias sobrescrevam a foto
         const sorted = [...allUsers].sort((a, b) => (a.uid ? 1 : 0) - (b.uid ? 1 : 0));
         sorted.forEach(d => {
           if (!d || !d.handle) return;
@@ -3567,635 +3738,4 @@
         }
       } catch (e) {
         console.error(e);
-        toast("Erro ao excluir. Verifique as regras do Firestore.");
-      }
-    }
-
-    function render() {
-      if (user) {
-        checkTop10Bonus();
-        syncProfileDrawerUI();
-        const flw = (user.following || []).filter(h => !isMutuallyBlocked(h));
-        const followersCount = allUsers.filter(u => (u.following || []).includes(user.handle) && !isMutuallyBlocked(u.handle)).length;
-        const privCount = (user.muted || []).length + (user.blocked || []).length;
-
-        document.getElementById("hdrTaqqs").textContent = user.taqqs;
-        document.getElementById("pHandle").textContent = user.handle;
-        document.getElementById("pAvatar").innerHTML = getAvatar(user.handle);
-        document.getElementById("pFollowingCount").textContent = flw.length;
-        document.getElementById("pFollowersCount").textContent = followersCount;
-        document.getElementById("followingTotal").textContent = flw.length;
-        document.getElementById("privacyTotalCount").textContent = privCount;
-        document.getElementById("cBronze").textContent = user.boosters.bronze;
-        document.getElementById("cPrata").textContent = user.boosters.prata;
-        document.getElementById("cOuro").textContent = user.boosters.ouro;
-        document.getElementById("cDiam").textContent = user.boosters.diamante;
-
-        document.getElementById("followingUsersList").innerHTML = flw.length
-          ? flw.map(h => `
-              <div class="grp-item">
-                <div class="author clickable-author" onclick="openUserProfile('${h}')">
-                  <div class="avatar">${getAvatar(h)}</div>
-                  <strong style="color:var(--text);">${h}</strong>
-                </div>
-                <div style="display:flex; gap:5px;">
-                  <button class="btn-mini" onclick="openInviteModal('${h}')">${ico("users")}<span>Grupo</span></button>
-                  <button class="btn-del" onclick="toggleFollow('${h}')">Deixar</button>
-                </div>
-              </div>
-            `).join("")
-          : `<small style="color:var(--muted);">Você ainda não segue ninguém. Toque em "+ Seguir" no Feed ou em Buscar!</small>`;
-
-        const flwPosts = posts.filter(p => flw.includes(p.author) && !isMutedByMe(p.author) && !isMutuallyBlocked(p.author));
-        document.getElementById("followingPostsList").innerHTML = flwPosts.length
-          ? flwPosts.map(p => cardHTML(p)).join("")
-          : `<p style="text-align:center; color:var(--muted); font-size:0.84rem; padding:16px;">Nenhum Taqq recente das pessoas que você segue.</p>`;
-
-        const ball = document.getElementById("ballBtn");
-        const pill = document.getElementById("btnTimerPill");
-        if (canPost()) {
-          ball.classList.remove("explore");
-          document.getElementById("ballIco").innerHTML = ico("flag", "ico-ball");
-          document.getElementById("ballTxt").textContent = "Taqq";
-          pill.classList.add("timer-free");
-          document.getElementById("tpTimerIco").innerHTML = ico("flag", "ico-lg");
-          document.getElementById("tpTimerLbl").textContent = user.extra > 0 ? "Extra Top 10" : "Liberada";
-        } else {
-          ball.classList.add("explore");
-          document.getElementById("ballIco").innerHTML = ico("users", "ico-ball");
-          document.getElementById("ballTxt").textContent = "Grupos";
-          const hrs = Math.max(1, Math.ceil((86400000 - (Date.now() - user.lastPost)) / 3600000));
-          pill.classList.remove("timer-free");
-          document.getElementById("tpTimerIco").innerHTML = ico("hourglass", "ico-lg");
-          document.getElementById("tpTimerLbl").textContent = `Faltam ${hrs}h`;
-        }
-        updateUnreadBadges();
-      } else {
-        document.getElementById("ballIco").innerHTML = ico("flag", "ico-ball");
-        document.getElementById("tpTimerIco").innerHTML = ico("flag", "ico-lg");
-      }
-
-      const w = b => ({ diamante: 4, ouro: 3, prata: 2, bronze: 1 }[b] || 0);
-      const feed = posts
-        .filter(p => !isMutedByMe(p.author) && !isMutuallyBlocked(p.author))
-        .sort((a, b) => (w(b.boost) - w(a.boost)) || (b.ts - a.ts));
-      document.getElementById("feedList").innerHTML = feed.length
-        ? feed.map(p => cardHTML(p)).join("")
-        : `<p style="text-align:center; color:var(--muted); padding:20px;">Seja o primeiro a dar uma tacada hoje!</p>`;
-
-      const top = posts
-        .filter(p => !isMutuallyBlocked(p.author) && (topTab === "brands" ? p.ad : (!p.ad && !p.repost)))
-        .sort((a, b) => (b.likes || 0) - (a.likes || 0))
-        .slice(0, 10);
-      document.getElementById("topList").innerHTML = top.length
-        ? top.map((p, i) => cardHTML(p, i)).join("")
-        : `<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum Taqq nesta categoria ainda.</p>`;
-
-      if (user) {
-        const mine = posts.filter(p => p.author === user.handle);
-        const originals = mine.filter(p => !p.repost);
-        const featured = originals.length
-          ? [...originals].sort((a, b) => ((b.likes || 0) - (a.likes || 0)) || (b.ts - a.ts))[0]
-          : (mine[0] || null);
-
-        document.getElementById("featuredPostBox").innerHTML = featured
-          ? cardHTML(featured, undefined, true)
-          : "";
-
-        const others = featured ? mine.filter(p => p.id !== featured.id) : mine;
-        document.getElementById("myPosts").innerHTML = mine.length
-          ? (others.length
-              ? `<div style="font-size:0.74rem; color:var(--muted); font-weight:800; margin:6px 0 8px;">HISTÓRICO DE TAQQS (${others.length})</div>` + others.map(p => cardHTML(p)).join("")
-              : "")
-          : `<p style="font-size:0.84rem; color:var(--muted);">Você ainda não lançou sua primeira tacada.</p>`;
-      }
-    }
-
-    function connectFeed() {
-      if (!db) return;
-      if (feedUnsub) feedUnsub();
-      feedUnsub = db.collection("taqqs").orderBy("ts", "desc").limit(50).onSnapshot(snap => {
-        if (initialFeedLoaded && notifEnabled) {
-          snap.docChanges().forEach(change => {
-            const d = change.doc.data();
-            if (isMutedByMe(d.author) || isMutuallyBlocked(d.author)) return;
-            if (change.type === "added" && (!user || d.author !== user.handle)) {
-              notifyUpdate(`Novo Taqq de ${d.author}`, d.text || "Nova publicação no feed!", null, d.ts || Date.now(), "bell");
-            } else if (change.type === "modified" && user && d.author === user.handle) {
-              notifyUpdate("Atualização no seu Taqq", `Seu post agora está com ${d.likes || 0} Taqq(s).`, null, Date.now(), "bolt");
-            }
-          });
-        }
-        posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        initialFeedLoaded = true;
-        render();
-        if (viewingProfileHandle) renderUserProfileView();
-      });
-    }
-
-    async function reactPost(id, type) {
-      if (!user || !db) return;
-      const p = posts.find(x => x.id === id);
-      if (!p) return;
-      const by = [...(p.by || [])];
-      const traqqBy = [...(p.traqqBy || [])];
-      let likes = p.likes || 0;
-
-      const iLike = by.indexOf(user.handle);
-      const iDis = traqqBy.indexOf(user.handle);
-
-      if (type === "taqq") {
-        if (iLike >= 0) { by.splice(iLike, 1); likes -= 1; }
-        else {
-          by.push(user.handle); likes += 1;
-          if (iDis >= 0) { traqqBy.splice(iDis, 1); likes += 1; }
-        }
-      } else {
-        if (iDis >= 0) { traqqBy.splice(iDis, 1); likes += 1; }
-        else {
-          traqqBy.push(user.handle); likes -= 1;
-          if (iLike >= 0) { by.splice(iLike, 1); likes -= 1; }
-        }
-      }
-      await db.collection("taqqs").doc(id).update({ likes, by, traqqBy });
-    }
-
-    async function repost(id) {
-      if (!user || !db) return;
-      const o = posts.find(x => x.id === id);
-      if (!o) return;
-      await db.collection("taqqs").add({
-        uid: user.uid,
-        author: user.handle,
-        repost: o.author,
-        ad: false,
-        text: o.text,
-        link: o.link || "",
-        likes: 0,
-        by: [],
-        traqqBy: [],
-        boost: "",
-        ts: Date.now()
-      });
-      toast("Taqq repostado no feed!");
-    }
-
-    function clickBall() {
-      if (!user) return document.getElementById("modalLogin").classList.add("open");
-      if (canPost()) openCompose();
-      else go("groups");
-    }
-
-    function openCompose() {
-      document.getElementById("inText").value = "";
-      document.getElementById("cnt").textContent = "0";
-      document.getElementById("inLink").value = "";
-
-      const top10Unlocked = isUserInTop10();
-      document.getElementById("postLinkUnlocked").style.display = top10Unlocked ? "block" : "none";
-      document.getElementById("postLinkLocked").style.display = top10Unlocked ? "none" : "flex";
-
-      const sel = document.getElementById("selBoost");
-      sel.innerHTML = `<option value="">Sem impulsionador</option>`;
-      ["bronze", "prata", "ouro", "diamante"].forEach(t => {
-        if (user.boosters[t] > 0) sel.innerHTML += `<option value="${t}">Impulsionador ${t.toUpperCase()} (${user.boosters[t]})</option>`;
-      });
-      openModal("modalPost");
-    }
-
-    function closeCompose() { closeModal("modalPost"); }
-
-    async function publishPost() {
-      if (!user || !db) return;
-      const text = document.getElementById("inText").value.trim();
-      if (!text) return toast("Escreva algo primeiro!");
-
-      let validLink = "";
-      if (isUserInTop10()) {
-        const rawLink = document.getElementById("inLink").value.trim();
-        if (rawLink) {
-          validLink = validateExternalUrl(rawLink);
-          if (!validLink) {
-            return toast("Link inválido! Use uma URL começando com https:// ou http://");
-          }
-        }
-      }
-
-      const boost = document.getElementById("selBoost").value;
-      if (boost && user.boosters[boost] > 0) user.boosters[boost] -= 1;
-      if ((Date.now() - (user.lastPost || 0)) >= 86400000) user.lastPost = Date.now();
-      else if (user.extra > 0) user.extra -= 1;
-      saveUser();
-      closeCompose();
-      await db.collection("taqqs").add({
-        uid: user.uid,
-        author: user.handle,
-        ad: false,
-        text: text.slice(0, 280),
-        link: validLink,
-        likes: 0,
-        by: [],
-        traqqBy: [],
-        boost,
-        ts: Date.now()
-      });
-      render();
-      toast("Tacada lançada em tempo real!");
-    }
-
-    const SURVEY_Q = [
-      "1. Clareza da proposta de 1 postagem por dia (tacada única)",
-      "2. Atratividade do limite de 280 caracteres",
-      "3. Facilidade para criar conta segura (Google/E-mail) e começar a usar",
-      "4. Velocidade de carregamento do aplicativo",
-      "5. Qualidade visual e sensação de exclusividade das cores",
-      "6. Identidade da logo minimalista (T e Q dourado/branco)",
-      "7. Conforto de leitura no Modo Escuro",
-      "8. Conforto de leitura no Modo Claro",
-      "9. Facilidade de navegação pela barra inferior",
-      "10. Utilidade do botão central que muda para 'Grupos' após postar",
-      "11. Satisfação com o botão Taqq (curtir) e Traqq (retirar Taqq)",
-      "12. Facilidade para repostar o Taqq de outro usuário",
-      "13. Motivação para entrar no Top 10 e ganhar +1 tacada extra e links",
-      "14. Clareza do ranking Top 10 Usuários",
-      "15. Interesse pela aba Top 10 Empresas (anúncios criativos)",
-      "16. Aceitação do formato 'Taqq Patrocinado' no feed",
-      "17. Destaque visual das bordas dos Impulsionadores (Bronze a Diamante)",
-      "18. Relevância dos Impulsionadores para subir no feed",
-      "19. Diversão e fluidez do Jogo da Velha integrado",
-      "20. Qualidade do modo Sala 4 Dígitos no Jogo da Velha",
-      "21. Diversão do Jogo da Memória (12, 24 e 48 cartas)",
-      "22. Jogabilidade em turnos na Sala 4 Dígitos da Memória",
-      "23. Equilíbrio das recompensas ganhas nos jogos",
-      "24. Organização das informações na aba Perfil",
-      "25. Estabilidade geral (ausência de travamentos ou erros)",
-      "26. Adaptação do layout na tela do seu celular",
-      "27. Diferenciação do Taqq em relação a X, Bluesky e Threads",
-      "28. Probabilidade de você abrir o Taqq diariamente",
-      "29. Probabilidade de você indicar o Taqq para amigos",
-      "30. Avaliação geral da sua experiência no teste do Taqq"
-    ];
-    let surveyAns = {};
-
-    function openSurvey() {
-      surveyAns = {};
-      document.getElementById("surveyQuestions").innerHTML = SURVEY_Q.map((q, idx) => `
-        <div class="q-item">
-          <div class="q-text">${q}</div>
-          <div class="q-scale">
-            ${[1,2,3,4,5].map(n => `<button class="q-opt" id="q_${idx}_${n}" onclick="setAns(${idx},${n})">${n}</button>`).join("")}
-          </div>
-        </div>
-      `).join("");
-      openModal("modalSurvey");
-    }
-
-    function closeSurvey() { closeModal("modalSurvey"); }
-
-    function setAns(idx, val) {
-      surveyAns[idx + 1] = val;
-      for (let n = 1; n <= 5; n++) document.getElementById(`q_${idx}_${n}`).classList.toggle("sel", n === val);
-    }
-
-    async function submitSurvey() {
-      const answered = Object.keys(surveyAns).length;
-      if (answered < 30) return toast(`Responda todas as 30 questões (faltam ${30 - answered}).`);
-      const comment = document.getElementById("surveyComment").value.trim();
-      const vals = Object.values(surveyAns);
-      const media = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
-
-      if (db) {
-        await db.collection("feedbacks").add({
-          uid: user ? user.uid : "",
-          user: user ? user.handle : "@anonimo",
-          media: Number(media),
-          respostas: surveyAns,
-          comentario: comment,
-          ts: Date.now()
-        });
-      }
-
-      const resumo = `Pesquisa Taqq (${user ? user.handle : "@anonimo"})\nMédia Geral: ${media}/5\nNotas Q1-Q30: ${vals.join(",")}${comment ? "\nComentário: " + comment : ""}`;
-      closeSurvey();
-      toast("Feedback salvo! Abrindo WhatsApp...");
-      window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(resumo)}`, "_blank");
-    }
-
-    function setTopTab(t) {
-      topTab = t;
-      document.getElementById("tUsers").classList.toggle("active", t === "users");
-      document.getElementById("tBrands").classList.toggle("active", t === "brands");
-      render();
-    }
-    function setGameTab(t) {
-      document.getElementById("gTTT").classList.toggle("active", t === "ttt");
-      document.getElementById("gMem").classList.toggle("active", t === "mem");
-      document.getElementById("boxTTT").style.display = t === "ttt" ? "block" : "none";
-      document.getElementById("boxMem").style.display = t === "mem" ? "block" : "none";
-    }
-
-    // =========================================================================
-    // JOGO DA VELHA
-    // =========================================================================
-    let ttt = Array(9).fill(""), tttEnd = false, tttMode = "bot", tttTurn = "X", tttRole = "X", tttRoom = null, tttUnsub = null, tttRewarded = false, tttScores = { X: 0, O: 0 };
-
-    function setTTTMode(m) {
-      tttMode = m; tttRole = "X"; tttScores = { X: 0, O: 0 };
-      if (tttUnsub) { tttUnsub(); tttUnsub = null; }
-      tttRoom = null;
-      document.getElementById("tttRoomInfo").textContent = "";
-      document.getElementById("tttScoreboard").style.display = "none";
-      document.getElementById("tttBotBtn").classList.toggle("active", m === "bot");
-      document.getElementById("tttMpBtn").classList.toggle("active", m === "mp");
-      document.getElementById("tttRoomBox").style.display = m === "mp" ? "block" : "none";
-      initTTT();
-    }
-
-    function initTTT() {
-      ttt = Array(9).fill(""); tttEnd = false; tttTurn = "X"; tttRewarded = false;
-      drawTTT();
-      if (tttMode === "mp" && tttRoom && db) {
-        db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: "X", scores: tttScores });
-      }
-    }
-
-    function drawTTT() {
-      const grid = document.getElementById("tttGrid");
-      const msg = document.getElementById("tttMsg");
-      const locked = (tttMode === "mp" && tttRoom && tttTurn !== tttRole && !tttEnd);
-      grid.classList.toggle("board-locked", locked);
-      grid.innerHTML = ttt.map((v, i) => `<button class="ttt-cell" onclick="playTTT(${i})">${v}</button>`).join("");
-
-      const sb = document.getElementById("tttScoreboard");
-      if (tttMode === "mp" && tttRoom) {
-        sb.style.display = "grid";
-        document.getElementById("tttScoreX").textContent = tttScores.X || 0;
-        document.getElementById("tttScoreO").textContent = tttScores.O || 0;
-        document.getElementById("tttSideX").classList.toggle("active-turn", !tttEnd && tttTurn === "X");
-        document.getElementById("tttSideO").classList.toggle("active-turn", !tttEnd && tttTurn === "O");
-      } else {
-        sb.style.display = "none";
-      }
-
-      const winner = checkTTT(ttt);
-      if (winner) {
-        if (winner === "E") msg.textContent = "Empate!";
-        else if (tttMode === "mp") msg.textContent = winner === tttRole ? "Você venceu esta rodada!" : `Vitória de ${winner}!`;
-        else msg.textContent = winner === "X" ? "Você venceu! (Modo treino)" : "Bot venceu!";
-      } else if (tttMode === "mp" && tttRoom) {
-        msg.textContent = tttTurn === tttRole ? `SUA VEZ (${tttRole})` : `Aguardando adversário (${tttTurn})...`;
-      } else {
-        msg.textContent = tttTurn === "X" ? "Sua vez (X)" : "Bot pensando...";
-      }
-    }
-
-    function checkTTT(b) {
-      const L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-      for (const [a,c,d] of L) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-      return b.includes("") ? null : "E";
-    }
-
-    function playTTT(i) {
-      if (tttEnd || ttt[i]) return;
-      if (tttMode === "mp") {
-        if (!tttRoom) return toast("Crie ou entre em uma sala de 4 dígitos!");
-        if (tttTurn !== tttRole) return toast("Aguarde a vez do adversário!");
-        ttt[i] = tttRole;
-        const nextTurn = tttRole === "X" ? "O" : "X";
-        const r = checkTTT(ttt);
-        if (r === "X" || r === "O") tttScores[r] = (tttScores[r] || 0) + 1;
-        if (r) endTTT(r);
-        drawTTT();
-        db.collection("rooms_ttt").doc(tttRoom).set({ board: ttt, turn: nextTurn, scores: tttScores });
-        return;
-      }
-      ttt[i] = "X"; tttTurn = "O"; drawTTT();
-      const r = checkTTT(ttt);
-      if (r) return endTTT(r);
-      setTimeout(() => {
-        const free = ttt.map((v, idx) => v === "" ? idx : null).filter(v => v !== null);
-        if (free.length) ttt[free[Math.floor(Math.random() * free.length)]] = "O";
-        tttTurn = "X";
-        const r2 = checkTTT(ttt);
-        if (r2) endTTT(r2);
-        drawTTT();
-      }, 260);
-    }
-
-    function endTTT(r) {
-      tttEnd = true;
-      if (tttMode === "mp" && tttRoom && r === tttRole && !tttRewarded && user) {
-        tttRewarded = true;
-        grantGameBooster("bronze", 0);
-      }
-    }
-
-    function createTTT() {
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("tttCode").value = code;
-      tttRole = "X";
-      tttScores = { X: 0, O: 0 };
-      connectTTTRoom(code, true);
-    }
-
-    function joinTTT() {
-      const code = document.getElementById("tttCode").value.trim();
-      if (code.length !== 4 || !db) return toast("Digite 4 dígitos!");
-      tttRole = "O";
-      connectTTTRoom(code, false);
-    }
-
-    function connectTTTRoom(code, isCreator) {
-      tttRoom = code;
-      if (tttUnsub) tttUnsub();
-      document.getElementById("tttRoomInfo").textContent = `Sala ${code} ativa — Você é o jogador ${tttRole}.`;
-      if (isCreator) initTTT();
-      tttUnsub = db.collection("rooms_ttt").doc(code).onSnapshot(doc => {
-        if (doc.exists) {
-          const d = doc.data();
-          ttt = d.board || Array(9).fill("");
-          tttTurn = d.turn || "X";
-          tttScores = d.scores || { X: 0, O: 0 };
-          const res = checkTTT(ttt);
-          if (res) endTTT(res);
-          else { tttEnd = false; tttRewarded = false; }
-          drawTTT();
-        }
-      });
-    }
-
-    // =========================================================================
-    // JOGO DA MEMÓRIA
-    // =========================================================================
-    const EMJ = ["⛳","🏆","💎","🔥","⚡","👑","🦁","🦅","🚀","🎯","🎲","🎸","☕","🍕","🥑","🌵","🌙","☀️","⭐","🌈","🦋","🐬","🦊","🦉","🧭","⌚","📚","🎨","🎭","🎻","🏀","⚽","🎾","🏄","🚲","🛸","🍀","🌺","🍉","🍓","🍩","🧊","🔮","🧿","🗝️","🛡️","⚔️","🪙"];
-    let mTotal = 12, mMode = "bot", mCards = [], mOpen = [], mDone = 0, mLock = false, mTurn = 1, mRole = 1, mScores = { 1: 0, 2: 0 }, mRoom = null, mUnsub = null, mRewarded = false, mTimer = null;
-
-    function setMemMode(m) {
-      clearTimeout(mTimer);
-      mMode = m; mRole = 1;
-      if (mUnsub) { mUnsub(); mUnsub = null; }
-      mRoom = null;
-      document.getElementById("memRoomInfo").textContent = "";
-      document.getElementById("memScoreboard").style.display = "none";
-      document.getElementById("memBotBtn").classList.toggle("active", m === "bot");
-      document.getElementById("memMpBtn").classList.toggle("active", m === "mp");
-      document.getElementById("memRoomBox").style.display = m === "mp" ? "block" : "none";
-      initMem(mTotal);
-    }
-
-    function initMem(n, btn) {
-      clearTimeout(mTimer);
-      mTotal = n; mOpen = []; mDone = 0; mLock = false; mTurn = 1; mScores = { 1: 0, 2: 0 }; mRewarded = false;
-      if (btn) { btn.parentElement.querySelectorAll(".btn-out").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
-      const base = EMJ.slice(0, n / 2);
-      mCards = [...base, ...base].sort(() => Math.random() - 0.5).map((e, i) => ({ i, e, o: false, d: false }));
-      drawMem();
-      if (mMode === "mp" && mRoom && db) syncMemRoom();
-    }
-
-    function syncMemRoom() {
-      if (!mRoom || !db) return;
-      db.collection("rooms_mem").doc(mRoom).set({
-        total: mTotal, cards: mCards, open: mOpen, done: mDone, turn: mTurn, scores: mScores
-      });
-    }
-
-    function drawMem() {
-      const g = document.getElementById("memGrid");
-      const locked = (mMode === "mp" && mRoom && mTurn !== mRole && mDone < mTotal / 2);
-      const sizeCls = mTotal === 48 ? "g48" : (mTotal === 24 ? "g24" : "g12");
-      g.className = `mem-grid ${sizeCls}` + (locked ? " board-locked" : "");
-      g.innerHTML = mCards.map(c => `<div class="mem-card ${c.o?"open":""} ${c.d?"done":""}" onclick="flip(${c.i})">${c.o||c.d?c.e:"✦"}</div>`).join("");
-
-      const sb = document.getElementById("memScoreboard");
-      if (mMode === "mp" && mRoom) {
-        sb.style.display = "grid";
-        document.getElementById("memLbl1").textContent = mRole === 1 ? "Você (J1)" : "Adversário (J1)";
-        document.getElementById("memLbl2").textContent = mRole === 2 ? "Você (J2)" : "Adversário (J2)";
-        document.getElementById("memScore1").textContent = mScores[1] || 0;
-        document.getElementById("memScore2").textContent = mScores[2] || 0;
-        document.getElementById("memSide1").classList.toggle("active-turn", mDone < mTotal / 2 && mTurn === 1);
-        document.getElementById("memSide2").classList.toggle("active-turn", mDone < mTotal / 2 && mTurn === 2);
-      } else {
-        sb.style.display = "none";
-      }
-
-      const msg = document.getElementById("memMsg");
-      if (mDone === mTotal / 2) {
-        if (mMode === "mp" && mRoom) {
-          const myPts = mScores[mRole] || 0;
-          const oppPts = mScores[mRole === 1 ? 2 : 1] || 0;
-          const win = myPts === oppPts ? "Empate!" : (myPts > oppPts ? "Você venceu!" : "Adversário venceu!");
-          msg.textContent = `${win} (${mScores[1] || 0} × ${mScores[2] || 0})`;
-        } else {
-          msg.textContent = `Concluído! (${mDone}/${mTotal / 2} pares · Modo treino)`;
-        }
-      } else if (mMode === "mp" && mRoom) {
-        msg.textContent = mTurn === mRole ? `SUA VEZ (J${mRole})` : `Aguardando J${mTurn}...`;
-      } else {
-        msg.textContent = `Pares: ${mDone} / ${mTotal / 2}`;
-      }
-    }
-
-    function rewardMem() {
-      if (mMode !== "mp" || !mRoom || mRewarded || !user) return;
-      const myPts = mScores[mRole] || 0;
-      const oppPts = mScores[mRole === 1 ? 2 : 1] || 0;
-      if (myPts <= oppPts) return;
-
-      mRewarded = true;
-      const rw = { 12: [2, "bronze"], 24: [4, "prata"], 48: [8, "ouro"] }[mTotal] || [2, "bronze"];
-      grantGameBooster(rw[1], rw[0]);
-    }
-
-    function flip(i) {
-      if (mLock || !mCards[i] || mCards[i].o || mCards[i].d) return;
-      if (mMode === "mp") {
-        if (!mRoom) return toast("Crie ou entre em uma sala de 4 dígitos!");
-        if (mTurn !== mRole) return toast("Aguarde a vez do adversário!");
-        if (mOpen.length >= 2) return;
-      }
-
-      mCards[i].o = true;
-      mOpen.push(i);
-      drawMem();
-      if (mMode === "mp") syncMemRoom();
-
-      if (mOpen.length === 2) {
-        mLock = true;
-        const [idxA, idxB] = mOpen;
-        const isMatch = mCards[idxA] && mCards[idxB] && mCards[idxA].e === mCards[idxB].e;
-        clearTimeout(mTimer);
-
-        if (isMatch) {
-          mTimer = setTimeout(() => {
-            if (mCards[idxA] && mCards[idxB]) {
-              mCards[idxA].d = true; mCards[idxB].d = true;
-              mCards[idxA].o = false; mCards[idxB].o = false;
-            }
-            mDone++;
-            mScores[mTurn] = (mScores[mTurn] || 0) + 1;
-            mOpen = []; mLock = false;
-            drawMem();
-            if (mMode === "mp") syncMemRoom();
-            if (mDone === mTotal / 2) rewardMem();
-          }, 350);
-        } else {
-          mTimer = setTimeout(() => {
-            if (mCards[idxA] && mCards[idxB]) {
-              mCards[idxA].o = false; mCards[idxB].o = false;
-            }
-            mOpen = []; mLock = false;
-            if (mMode === "mp") mTurn = mTurn === 1 ? 2 : 1;
-            drawMem();
-            if (mMode === "mp") syncMemRoom();
-          }, 800);
-        }
-      }
-    }
-
-    function createMem() {
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("memCode").value = code;
-      mRole = 1;
-      connectMemRoom(code, true);
-    }
-
-    function joinMem() {
-      const code = document.getElementById("memCode").value.trim();
-      if (code.length !== 4 || !db) return toast("Digite 4 dígitos!");
-      mRole = 2;
-      connectMemRoom(code, false);
-    }
-
-    function connectMemRoom(code, isCreator) {
-      clearTimeout(mTimer);
-      mRoom = code;
-      if (mUnsub) mUnsub();
-      document.getElementById("memRoomInfo").textContent = `Sala ${code} ativa — Você é o Jogador ${mRole}.`;
-      if (isCreator) initMem(mTotal);
-      mUnsub = db.collection("rooms_mem").doc(code).onSnapshot(doc => {
-        if (doc.exists) {
-          const d = doc.data();
-          mTotal = d.total || 12; mCards = d.cards || []; mOpen = d.open || [];
-          mDone = d.done || 0; mTurn = d.turn || 1; mScores = d.scores || { 1: 0, 2: 0 };
-          mLock = mOpen.length >= 2;
-          if (mDone < mTotal / 2) mRewarded = false;
-          else if (mDone === mTotal / 2) rewardMem();
-          drawMem();
-        }
-      });
-    }
-
-    const savedTheme = loadStore("taqq_theme", "dark");
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    syncThemeIcon(savedTheme);
-    document.getElementById("toggleNotif").checked = notifEnabled;
-    document.getElementById("ballIco").innerHTML = ico("flag", "ico-ball");
-    document.getElementById("tpTimerIco").innerHTML = ico("flag", "ico-lg");
-    syncProfileDrawerUI();
-    initTTT();
-    initMem(12);
-  </script>
-</body>
-</html>
+        toast("Erro ao excluir. Verifique as regras do Firestore
