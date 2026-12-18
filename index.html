@@ -2497,7 +2497,7 @@
         diamante: (ob.diamante || 0) + (nb.diamante || 0)
       };
 
-      userAvatars[user.handle] = user.avatar;
+      userAvatars[String(user.handle).trim().toLowerCase()] = user.avatar;
       await db.collection("users").doc(user.uid).set(user, { merge: true });
 
       try {
@@ -2649,7 +2649,10 @@
       if (!user.following) user.following = [];
       if (!user.muted) user.muted = [];
       if (!user.blocked) user.blocked = [];
-      db.collection("users").doc(user.uid).set(user, { merge: true }).catch(() => {});
+      db.collection("users").doc(user.uid).set(user, { merge: true }).catch((err) => {
+        console.error("Erro ao salvar perfil:", err);
+        toast("Erro ao salvar perfil no banco. Verifique sua conexão.");
+      });
     }
 
     async function registerPushToken() {
@@ -2944,9 +2947,13 @@
 
     function getAvatar(handle) {
       if (!handle) return "@";
+      const key = String(handle).trim().toLowerCase();
       let val = "";
-      if (user && user.handle === handle && user.avatar) val = user.avatar;
-      else if (userAvatars[handle]) val = userAvatars[handle];
+      if (user && user.handle && user.handle.toLowerCase() === key && user.avatar) {
+        val = user.avatar;
+      } else if (userAvatars[key]) {
+        val = userAvatars[key];
+      }
 
       if (val && val.startsWith("data:image/")) {
         return `<img src="${val}" alt="" />`;
@@ -2974,10 +2981,8 @@
             const sy = (img.height - minSide) / 2;
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, SIZE, SIZE);
 
-            let dataUrl = canvas.toDataURL("image/webp", 0.76);
-            if (!dataUrl.startsWith("data:image/webp")) {
-              dataUrl = canvas.toDataURL("image/jpeg", 0.76);
-            }
+            // JPEG universal (100% compatível com iPhone/Safari e Android, ~6-9 KB)
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
             resolve(dataUrl);
           };
           img.src = ev.target.result;
@@ -2996,7 +3001,7 @@
         const compressed = await compressProfilePhoto(file);
         const kb = Math.max(1, Math.round((compressed.length * 3) / 4 / 1024));
         user.avatar = compressed;
-        userAvatars[user.handle] = compressed;
+        userAvatars[String(user.handle).trim().toLowerCase()] = compressed;
         saveUser();
         closeModal("modalAvatar");
         render();
@@ -3026,7 +3031,7 @@
     function selectAvatar(icon) {
       if (!user) return;
       user.avatar = icon;
-      userAvatars[user.handle] = icon;
+      userAvatars[String(user.handle).trim().toLowerCase()] = icon;
       saveUser();
       closeModal("modalAvatar");
       render();
@@ -3039,12 +3044,23 @@
       usersUnsub = db.collection("users").onSnapshot(snap => {
         allUsers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         userAvatars = {};
-        allUsers.forEach(d => {
-          if (d && d.handle) userAvatars[d.handle] = d.avatar || "";
+
+        // Prioriza contas novas (com uid) e evita que contas antigas vazias sobrescrevam a foto
+        const sorted = [...allUsers].sort((a, b) => (a.uid ? 1 : 0) - (b.uid ? 1 : 0));
+        sorted.forEach(d => {
+          if (!d || !d.handle) return;
+          const key = String(d.handle).trim().toLowerCase();
+          const av = d.avatar || "";
+          if (av || !userAvatars[key]) {
+            userAvatars[key] = av;
+          }
         });
+
         render();
         if (viewingProfileHandle) renderUserProfileView();
         if (document.getElementById("modalSearch").classList.contains("open")) renderSearch();
+      }, (err) => {
+        console.error("Erro ao carregar perfis:", err);
       });
     }
 
@@ -3457,7 +3473,6 @@
       return (Date.now() - (user.lastPost || 0)) >= 86400000 || user.extra > 0;
     }
 
-    // Correção: só verifica após o Feed carregar + usa data local do Brasil (meia-noite local)
     function checkTop10Bonus() {
       if (!user || !initialFeedLoaded) return;
       const todayKey = new Date().toLocaleDateString("en-CA") + "_v2";
