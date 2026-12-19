@@ -1,19 +1,18 @@
 importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
 
-firebase.initializeApp({
-  apiKey: "AIzaSyDrezRxbIoZdprFkBW7LNKCWPTVziKvVec",
-  authDomain: "taqq-fdb58.firebaseapp.com",
-  projectId: "taqq-fdb58",
-  storageBucket: "taqq-fdb58.firebasestorage.app",
-  messagingSenderId: "1004739300999",
-  appId: "1:1004739300999:web:b671a47937c6b79c1df222"
+// Força Android e iPhone a ativarem esta versão imediatamente (sem ficar no cache antigo)
+self.addEventListener("install", () => {
+  self.skipWaiting();
 });
 
-const messaging = firebase.messaging();
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
 
-// Trata o clique na notificação (Android e iPhone)
+// Registrado ANTES do firebase.messaging() para ter prioridade no clique (Android e iPhone)
 self.addEventListener("notificationclick", (event) => {
+  event.stopImmediatePropagation();
   event.notification.close();
 
   const notifData = event.notification.data || {};
@@ -42,3 +41,14 @@ self.addEventListener("notificationclick", (event) => {
     })
   );
 });
+
+firebase.initializeApp({
+  apiKey: "AIzaSyDrezRxbIoZdprFkBW7LNKCWPTVziKvVec",
+  authDomain: "taqq-fdb58.firebaseapp.com",
+  projectId: "taqq-fdb58",
+  storageBucket: "taqq-fdb58.firebasestorage.app",
+  messagingSenderId: "1004739300999",
+  appId: "1:1004739300999:web:b671a47937c6b79c1df222"
+});
+
+firebase.messaging();
