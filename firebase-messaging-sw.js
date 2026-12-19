@@ -12,12 +12,33 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
-  const title = (payload.notification && payload.notification.title) || "⛳ Novidade no Taqq";
-  const options = {
-    body: (payload.notification && payload.notification.body) || "Abra o Taqq para ver.",
-    icon: "icon.svg",
-    badge: "icon.svg"
-  };
-  self.registration.showNotification(title, options);
+// Trata o clique na notificação (Android e iPhone)
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+
+  const notifData = event.notification.data || {};
+  const fcmData = (notifData.FCM_MSG && notifData.FCM_MSG.data) || notifData;
+  const groupId = fcmData.groupId || "";
+
+  const baseUrl = self.registration.scope;
+  const targetUrl = groupId
+    ? `${baseUrl}?openGroup=${encodeURIComponent(groupId)}`
+    : baseUrl;
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(baseUrl) && "focus" in client) {
+          return client.focus().then((focused) => {
+            if (groupId && focused) {
+              focused.postMessage({ type: "OPEN_GROUP", groupId });
+            }
+          });
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
+  );
 });
