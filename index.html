@@ -163,4 +163,136 @@
 
   <!-- MODAIS -->
   <div id="modalOnboarding" class="modal"><div class="modal-box">
-    <div class="modal-hdr"><span style="font
+    <div class="modal-hdr"><span style="font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;">Guia Rápido · Taqq</span><button class="btn-mini" onclick="finishOnboarding()">Pular</button></div>
+    <div id="onbIcon" class="onb-icon-circle"></div><div id="onbTitle" class="onb-title"></div><div id="onbBody" class="onb-body"></div><div id="onbDots" class="onb-dots"></div>
+    <div class="onb-actions"><button id="onbPrevBtn" class="btn-out" style="min-width:92px;" onclick="stepOnboarding(-1)">Anterior</button><button id="onbNextBtn" class="btn-gold" style="flex:1;" onclick="stepOnboarding(1)">Próximo</button></div>
+  </div></div>
+
+  <section id="modalUserProfile" class="chat-fullscreen">
+    <div class="chat-topbar"><div class="chat-topbar-left"><button class="icon-btn" onclick="closeUserProfile()"><svg class="ico" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="chat-title-wrap"><strong id="upTopHandle">@usuario</strong><small>Perfil público</small></div></div><button class="btn-close-chat" onclick="closeUserProfile()">Fechar</button></div>
+    <div class="chat-stream" style="padding:14px;">
+      <div class="panel" style="margin-bottom:12px;"><div class="author" style="gap:14px;"><div class="avatar avatar-profile-lg" id="upAvatar" style="cursor:default;">@</div><div style="min-width:0;flex:1;"><div id="upHandle" style="font-weight:900;font-size:1.08rem;">@usuario</div><small style="color:var(--muted);display:block;margin-top:3px;">Seguindo: <strong id="upFollowingCount" style="color:var(--text);">0</strong> · Seguidores: <strong id="upFollowersCount" style="color:var(--gold2);">0</strong></small><div id="upActions" style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;"></div></div></div></div>
+      <div id="upFeaturedBox"></div><div id="upPostsList"></div>
+    </div>
+  </section>
+
+  <section id="modalGroupChat" class="chat-fullscreen">
+    <div class="chat-topbar"><div class="chat-topbar-left"><button class="icon-btn" onclick="closeGroupChat()"><svg class="ico" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="chat-grp-badge" id="chatGrpBadge">G</div><div class="chat-title-wrap"><strong id="chatGrpName">Grupo</strong><small id="chatGrpMembers"></small></div></div><button class="btn-close-chat" onclick="closeGroupChat()">Fechar</button></div>
+    <div class="chat-subbar">
+      <div class="grp-theme-compact"><div style="min-width:0;flex:1;"><strong style="font-size:.68rem;color:var(--gold2);display:block;">TAQQ PADRÃO (TEMA)</strong><span id="chatGrpTheme"></span></div><button id="btnEditTheme" class="btn-mini" style="display:none;" onclick="editGroupTheme()">Editar</button></div>
+      <div id="grpPublicToggleRow" class="setting-row" style="display:none;padding:6px 10px;margin:6px 0 0;"><div><strong id="grpPublicTitle" style="font-size:.75rem;">Grupo Privado</strong><small id="grpPublicDesc" style="font-size:.66rem;"></small></div><label class="switch"><input type="checkbox" id="toggleGrpPublic" onchange="toggleGroupPublic(this.checked)" /><span class="slider"></span></label></div>
+    </div>
+    <div id="chatMessages" class="chat-stream"></div>
+    <div class="chat-bottom-bar"><input type="text" id="inChatMsg" maxlength="280" placeholder="Mensagem no grupo..." onkeydown="if(event.key==='Enter')sendGroupMsg()" /><button class="btn-send-wa" onclick="sendGroupMsg()"><svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+  </section>
+
+  <div id="modalUserAction" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Privacidade · <span id="uaTargetHandle"></span></div><button class="icon-btn" onclick="closeModal('modalUserAction')">✕</button></div>
+    <div class="rule-card"><strong>Ocultar Taqqs (Silencioso)</strong>Você deixa de ver os Taqqs desta pessoa. Ela não fica sabendo.<button class="btn-out" style="width:100%;margin-top:8px;border-color:var(--border-gold);color:var(--gold2);" onclick="confirmMuteUser()">Ocultar Taqqs deste perfil</button></div>
+    <div class="rule-card" style="border-color:rgba(239,68,68,.35);"><strong style="color:var(--bad);">Bloquear Perfil (Mútuo)</strong>Você não vê nada dela e ela não vê nada seu.<button class="btn-del" style="width:100%;justify-content:center;padding:8px;margin-top:8px;" onclick="confirmBlockUser()">Bloquear este perfil</button></div>
+  </div></div>
+
+  <div id="modalPrivacy" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Perfis Ocultados e Bloqueados</div><button class="icon-btn" onclick="closeModal('modalPrivacy')">✕</button></div>
+    <div style="font-size:.74rem;color:var(--gold2);font-weight:800;margin-bottom:6px;">PERFIS OCULTADOS</div><div id="privacyMutedList" style="margin-bottom:14px;"></div>
+    <div style="font-size:.74rem;color:var(--bad);font-weight:800;margin-bottom:6px;">PERFIS BLOQUEADOS</div><div id="privacyBlockedList"></div>
+  </div></div>
+
+  <div id="modalLogin" class="modal"><div class="modal-box">
+    <div class="modal-title" style="font-size:1.15rem;margin-bottom:6px;color:var(--gold2);">Entrar no Taqq</div>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Acesse com Google ou E-mail e Senha.</p>
+    <div id="pendingMigrationBanner" style="display:none;background:rgba(16,185,129,.14);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:8px 10px;font-size:.75rem;margin-bottom:10px;">Conta antiga <strong id="pendingMigHandle"></strong> verificada! Entre abaixo para concluir.</div>
+    <button class="btn-google" onclick="doGoogleAuth()"><span>G</span><span>Continuar com Google</span></button>
+    <div style="text-align:center;font-size:.72rem;color:var(--muted);margin:12px 0;">— ou use E-mail e Senha —</div>
+    <div class="tabs" style="margin-bottom:10px;"><button class="tab-btn active" id="tabAuthLogin" onclick="setAuthTab('login')">Entrar</button><button class="tab-btn" id="tabAuthSignup" onclick="setAuthTab('signup')">Criar Conta</button></div>
+    <div id="signupHandleBox" style="display:none;margin-bottom:8px;"><input type="text" id="loginHandle" maxlength="20" placeholder="Seu @apelido (ex: daniel_pro)" /></div>
+    <input type="email" id="loginEmail" placeholder="Seu e-mail" style="margin-bottom:8px;" />
+    <input type="password" id="loginPass" maxlength="40" placeholder="Sua senha (mín. 6 caracteres)" onkeydown="if(event.key==='Enter')doEmailAuth()" />
+    <button id="btnAuth" class="btn-gold" style="margin-top:12px;" onclick="doEmailAuth()">Entrar</button>
+    <button class="btn-out" style="width:100%;margin-top:10px;border-color:var(--border-gold);color:var(--gold2);" onclick="openMigrateModal(true)">Já tinha conta antes? Vincular @apelido antigo</button>
+  </div></div>
+
+  <div id="modalMigrate" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Vincular Conta Antiga</div><button class="icon-btn" onclick="closeModal('modalMigrate')">✕</button></div>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">Informe seu <strong>@apelido</strong> e <strong>senha antiga</strong>.</p>
+    <input type="text" id="migHandle" maxlength="25" placeholder="Seu @apelido antigo" style="margin-bottom:8px;" />
+    <input type="password" id="migPass" maxlength="40" placeholder="Sua senha antiga" onkeydown="if(event.key==='Enter')verifyAndMigrateOldAccount()" />
+    <button id="btnMigSubmit" class="btn-gold" style="margin-top:12px;" onclick="verifyAndMigrateOldAccount()">Vincular Minha Conta Antiga</button>
+  </div></div>
+
+  <div id="modalReport" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--bad);">Denunciar Publicação</div><button class="icon-btn" onclick="closeModal('modalReport')">✕</button></div>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">Motivo da denúncia contra <strong id="repPostAuthor" style="color:var(--text);"></strong>:</p>
+    <div class="row" style="margin-bottom:10px;"><button class="btn-out" onclick="document.getElementById('repReason').value='Spam ou link suspeito'">Spam</button><button class="btn-out" onclick="document.getElementById('repReason').value='Ofensa ou assédio'">Ofensa</button><button class="btn-out" onclick="document.getElementById('repReason').value='Conteúdo impróprio'">Impróprio</button></div>
+    <textarea id="repReason" rows="3" maxlength="250" placeholder="Descreva o motivo..."></textarea>
+    <button class="btn-gold" style="margin-top:12px;background:var(--bad);color:#FFF;" onclick="submitReport()">Enviar Denúncia</button>
+  </div></div>
+
+  <div id="modalTips" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Dicas para sua Tacada do Dia</div><button class="icon-btn" onclick="closeModal('modalTips')">✕</button></div>
+    <div id="tipsModalList"></div>
+    <button class="btn-gold" style="margin-top:8px;" onclick="closeModal('modalTips')">Fechar</button>
+  </div></div>
+
+  <div id="modalSearch" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Buscar no Taqq</div><button class="icon-btn" onclick="closeModal('modalSearch')">✕</button></div>
+    <div class="tabs" style="margin-bottom:10px;"><button class="tab-btn active" id="sTabGroups" onclick="setSearchTab('groups')">Grupos Públicos</button><button class="tab-btn" id="sTabUsers" onclick="setSearchTab('users')">Usuários</button></div>
+    <input type="text" id="searchInput" placeholder="Digite para filtrar..." oninput="renderSearch()" style="margin-bottom:12px;" />
+    <div id="searchResults"></div>
+  </div></div>
+
+  <div id="modalAvatar" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Foto ou Ícone do Perfil</div><button class="icon-btn" onclick="closeModal('modalAvatar')">✕</button></div>
+    <input type="file" id="inProfilePhoto" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)" />
+    <button class="btn-gold" style="margin-bottom:12px;" onclick="document.getElementById('inProfilePhoto').click()">Enviar Foto do Celular (Comprime Auto)</button>
+    <div style="font-size:.72rem;color:var(--muted);font-weight:700;margin-bottom:4px;">OU ESCOLHA UM ÍCONE</div>
+    <div id="avatarOptionsGrid" class="avatar-grid"></div>
+  </div></div>
+
+  <div id="modalRules" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Como funciona o Taqq</div><button class="icon-btn" onclick="closeModal('modalRules')">✕</button></div>
+    <div class="rule-card"><strong>1 Tacada por dia (280 caracteres)</strong>Qualidade vale mais que quantidade. Se quiser refazer sua tacada de hoje, exclua o post e lance outra.</div>
+    <div class="rule-card" style="border-color:var(--border-gold);"><strong>Top 10 = 2 Taqqs/dia + Links + Diamante</strong>Quem está no Top 10 ganha 2 tacadas por dia, 1 link clicável nos posts e +1 Impulsionador Diamante.</div>
+    <div class="rule-card"><strong>Grupos</strong>Conversas privadas ou públicas com Taqqs ilimitados (não entram no Top 10 público).</div>
+    <div class="rule-card"><strong>Jogos e Impulsionadores</strong>Solo/Bot é treino. Na Sala 4 Dígitos (PvP), o vencedor ganha 1 impulsionador a cada 24h: Bronze (Velha/Memória N1), Prata (N2) e Ouro (N3).</div>
+    <button class="btn-gold" style="margin-top:8px;" onclick="closeModal('modalRules')">Entendi!</button>
+  </div></div>
+
+  <div id="modalPost" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Sua Tacada do Dia</div><button class="icon-btn" onclick="closeCompose()">✕</button></div>
+    <textarea id="inText" rows="4" maxlength="280" placeholder="Capriche na sua tacada de hoje (máx. 280 caracteres)..." oninput="document.getElementById('cnt').textContent=this.value.length"></textarea>
+    <div style="text-align:right;font-size:.76rem;color:var(--muted);margin:6px 0 10px;"><span id="cnt">0</span> / 280</div>
+    <div id="postLinkUnlocked" style="display:none;margin-bottom:12px;"><input type="url" id="inLink" maxlength="300" placeholder="Link opcional (https://youtube.com/... ou site)" /><small style="display:block;color:var(--gold2);font-size:.7rem;margin-top:4px;">Benefício Top 10: não gasta seus 280 caracteres.</small></div>
+    <div id="postLinkLocked" class="link-locked-note" style="display:none;">Entre no <strong>Top 10</strong> para liberar 1 link clicável nas suas tacadas.</div>
+    <div style="margin-bottom:12px;"><select id="selBoost"><option value="">Sem impulsionador</option></select></div>
+    <button class="btn-gold" onclick="publishPost()">Lançar Tacada</button>
+  </div></div>
+
+  <div id="modalCreateGroup" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Criar Novo Grupo</div><button class="icon-btn" onclick="closeModal('modalCreateGroup')">✕</button></div>
+    <input type="text" id="inGrpName" maxlength="35" placeholder="Nome do grupo" style="margin-bottom:8px;" />
+    <textarea id="inGrpTheme" rows="3" maxlength="280" placeholder="Taqq Padrão (Tema da conversa)..." style="margin-bottom:12px;"></textarea>
+    <button class="btn-gold" onclick="createGroup()">Criar Grupo Privado</button>
+  </div></div>
+
+  <div id="modalInvite" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title">Convidar <span id="invTargetHandle" style="color:var(--gold2);"></span></div><button class="icon-btn" onclick="closeModal('modalInvite')">✕</button></div>
+    <select id="selInviteGroup" style="margin-bottom:12px;"></select>
+    <button class="btn-gold" onclick="sendGroupInvite()">Enviar Convite</button>
+    <button class="btn-out" style="width:100%;margin-top:8px;" onclick="closeModal('modalInvite');openCreateGroup();">+ Criar um novo grupo</button>
+  </div></div>
+
+  <div id="modalSurvey" class="modal"><div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--gold2);">Pesquisa de Satisfação — Taqq</div><button class="icon-btn" onclick="closeSurvey()">✕</button></div>
+    <p style="font-size:.74rem;color:var(--muted);margin-bottom:10px;">Avalie de 1 a 5 (1 Muito insatisfeito · 5 Super satisfeito)</p>
+    <div id="surveyQuestions"></div>
+    <textarea id="surveyComment" rows="2" placeholder="Sugestão opcional..." style="margin:12px 0;"></textarea>
+    <button class="btn-gold" onclick="submitSurvey()">Salvar e Enviar via WhatsApp</button>
+  </div></div>
+
+  <div id="notifBanner" class="notif-banner" onclick="closeNotifBanner()"><div><strong id="notifTitle">Novo Taqq</strong><span id="notifBody"></span></div><button class="btn-out" style="padding:4px 8px;">Abrir</button></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
